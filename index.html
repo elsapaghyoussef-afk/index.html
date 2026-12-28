@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رواية تحت الأنقاض</title>
+
+  <!-- Google Fonts with graceful offline system Arabic fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       1. DESIGN TOKENS & READING THEMES (Night / Sepia / Day)
+       ============================================================ */
+    :root {
+      --font-prose: 'Amiri', 'Traditional Arabic', 'Geeza Pro', Georgia, serif;
+      --font-ui: 'Cairo', 'Segoe UI', Tahoma, system-ui, sans-serif;
+      --prose-size: 20px;
+
+      /* Active chapter accent (updated dynamically via JS) */
+      --ch-accent: #e0a952;
+      --ch-accent-soft: rgba(224, 169, 82, 0.14);
+      --ch-accent-border: rgba(224, 169, 82, 0.34);
+      --ch-banner-bg: linear-gradient(135deg, #0b1629 0%, #132542 58%, #1d2f4b 100%);
+    }
+
+    /* Night Theme (Default) */
+    [data-theme="night"] {
+      --bg-page: #0b111a;
+      --bg-surface: #131c29;
+      --bg-elevated: #182334;
+      --bg-header: rgba(11, 17, 26, 0.88);
+      --bg-dialogue: rgba(217, 168, 91, 0.065);
+      --bg-aside: rgba(217, 168, 91, 0.09);
+      --text-primary: #ebe4d6;
+      --text-secondary: #b4becd;
+      --text-muted: #7f8da3;
+      --border-subtle: rgba(235, 228, 214, 0.11);
+      --accent: #d9a85b;
+      --accent-hover: #ecc078;
+      --shadow-soft: 0 18px 48px rgba(0, 0, 0, 0.45);
+      --shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.55);
+      --header-pill-bg: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Sepia / Paper Theme */
+    [data-theme="sepia"] {
+      --bg-page: #f4ede1;
+      --bg-surface: #ebe1d1;
+      --bg-elevated: #e5d9c5;
+      --bg-header: rgba(244, 237, 225, 0.92);
+      --bg-dialogue: rgba(156, 102, 45, 0.075);
+      --bg-aside: rgba(156, 102, 45, 0.11);
+      --text-primary: #362a20;
+      --text-secondary: #5e4b3c;
+      --text-muted: #846f5c;
+      --border-subtle: rgba(54, 42, 32, 0.14);
+      --accent: #9c662d;
+      --accent-hover: #7d4f20;
+      --shadow-soft: 0 16px 40px rgba(72, 48, 22, 0.12);
+      --shadow-popover: 0 16px 36px rgba(72, 48, 22, 0.18);
+      --header-pill-bg: rgba(54, 42, 32, 0.05);
+    }
+
+    /* Day / Light Theme */
+    [data-theme="light"] {
+      --bg-page: #faf8f4;
+      --bg-surface: #f0ece5;
+      --bg-elevated: #e8e2d8;
+      --bg-header: rgba(250, 248, 244, 0.92);
+      --bg-dialogue: rgba(45, 90, 104, 0.06);
+      --bg-aside: rgba(45, 90, 104, 0.085);
+      --text-primary: #1e232a;
+      --text-secondary: #4a5462;
+      --text-muted: #707b8a;
+      --border-subtle: rgba(30, 35, 42, 0.11);
+      --accent: #2d5a68;
+      --accent-hover: #1f4450;
+      --shadow-soft: 0 16px 40px rgba(20, 30, 42, 0.08);
+      --shadow-popover: 0 16px 36px rgba(20, 30, 42, 0.14);
+      --header-pill-bg: rgba(30, 35, 42, 0.045);
+    }
+
+    /* Chapter-specific accents */
+    [data-chapter="ch1"] {
+      --ch-accent: #e0a952;
+      --ch-accent-soft: rgba(224, 169, 82, 0.14);
+      --ch-accent-border: rgba(224, 169, 82, 0.35);
+      --ch-banner-bg: linear-gradient(135deg, #0b1629 0%, #142644 55%, #1e3352 100%);
+    }
+    [data-chapter="ch2"] {
+      --ch-accent: #e2a05e;
+      --ch-accent-soft: rgba(226, 160, 94, 0.14);
+      --ch-accent-border: rgba(226, 160, 94, 0.35);
+      --ch-banner-bg: linear-gradient(135deg, #0d1d22 0%, #163138 55%, #1e3f44 100%);
+    }
+    [data-chapter="ch3"] {
+      --ch-accent: #d8b27c;
+      --ch-accent-soft: rgba(159, 184, 209, 0.14);
+      --ch-accent-border: rgba(216, 178, 124, 0.36);
+      --ch-banner-bg: linear-gradient(135deg, #17162a 0%, #262542 52%, #3a3758 100%);
+    }
+
+    /* ============================================================
+       2. BASE RESET & SCROLLBAR
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-ui);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      min-height: 100dvh;
+      transition: background-color 0.45s ease, color 0.45s ease;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-page);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(217, 168, 91, 0.32);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(217, 168, 91, 0.54);
+    }
+
+    /* ============================================================
+       3. KEYFRAME ANIMATIONS (Calm & Atmospheric)
+       ============================================================ */
+    @keyframes mistDriftSlow {
+      0%, 100% { transform: translateX(0px); opacity: 0.45; }
+      50% { transform: translateX(28px); opacity: 0.72; }
+    }
+    @keyframes mistDriftReverse {
+      0%, 100% { transform: translateX(0px); opacity: 0.35; }
+      50% { transform: translateX(-24px); opacity: 0.6; }
+    }
+    @keyframes lanternFloat {
+      0%, 100% { transform: translateY(0px); opacity: 0.78; }
+      50% { transform: translateY(-9px); opacity: 1; }
+    }
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.95; }
+    }
+    @keyframes waterShimmer {
+      0%, 100% { opacity: 0.42; transform: scaleX(1); }
+      50% { opacity: 0.78; transform: scaleX(1.06); }
+    }
+    @keyframes boatSway {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(0.9deg); }
+    }
+    @keyframes lampGlow {
+      0%, 100% { opacity: 0.72; }
+      50% { opacity: 1; }
+    }
+    @keyframes fadeUpIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .anim-mist-1 { animation: mistDriftSlow 18s ease-in-out infinite; }
+    .anim-mist-2 { animation: mistDriftReverse 22s ease-in-out infinite; }
+    .anim-lantern-1 { animation: lanternFloat 6.5s ease-in-out infinite; }
+    .anim-lantern-2 { animation: lanternFloat 8s ease-in-out 1.4s infinite; }
+    .anim-lantern-3 { animation: lanternFloat 7.2s ease-in-out 2.6s infinite; }
+    .anim-star-1 { animation: starTwinkle 4.5s ease-in-out infinite; }
+    .anim-star-2 { animation: starTwinkle 6s ease-in-out 1.8s infinite; }
+    .anim-shimmer { animation: waterShimmer 5.5s ease-in-out infinite; transform-origin: center; }
+    .anim-boat { animation: boatSway 6.8s ease-in-out infinite; transform-origin: center; }
+    .anim-lamp { animation: lampGlow 4.2s ease-in-out infinite; }
+
+    /* ============================================================
+       4. SHARED FULL-SCREEN OVERLAY TRANSITIONS
+       ============================================================ */
+    .fullscreen-screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(1.02);
+      transition:
+        opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.75s;
+    }
+
+    .fullscreen-screen.is-active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .scene-svg-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      display: block;
+    }
+
+    .scrim-radial {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at center, rgba(7, 12, 20, 0.34) 0%, rgba(5, 9, 16, 0.74) 100%),
+        linear-gradient(to bottom, rgba(7, 12, 20, 0.32) 0%, transparent 45%, rgba(5, 9, 16, 0.65) 100%);
+    }
+
+    .screen-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 2rem 1.5rem;
+      max-width: 780px;
+      width: 100%;
+    }
+
+    .is-active .screen-content {
+      animation: fadeUpIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Decorative divider */
+    .ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 0 auto;
+      max-width: 240px;
+    }
+    .ornament::before,
+    .ornament::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(224, 169, 82, 0.75), transparent);
+    }
+    .ornament-diamond {
+      width: 7px;
+      height: 7px;
+      transform: rotate(45deg);
+      background: var(--ch-accent, #e0a952);
+      box-shadow: 0 0 12px var(--ch-accent, #e0a952);
+    }
+
+    /* ============================================================
+       5. SCREEN 1: MAIN LANDING / COVER
+       ============================================================ */
+    #screen-cover {
+      z-index: 60;
+      background: #070d18;
+    }
+
+    .cover-eyebrow {
+      font-family: var(--font-ui);
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+      color: #f0cf91;
+      opacity: 0.9;
+      margin: 0 0 0.85rem;
+    }
+
+    .cover-title {
+      font-family: var(--font-prose);
+      font-size: clamp(2.85rem, 8.8vw, 5.2rem);
+      font-weight: 700;
+      line-height: 1.25;
+      color: #f7f2e8;
+      margin: 0;
+      text-shadow:
+        0 6px 34px rgba(0, 0, 0, 0.78),
+        0 0 42px rgba(224, 169, 82, 0.25);
+    }
+
+    .cover-subtitle {
+      font-family: var(--font-ui);
+      font-size: 0.95rem;
+      color: #cad3e2;
+      margin: 0.9rem 0 0;
+      opacity: 0.88;
+    }
+
+    .btn-start {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 2.3rem;
+      padding: 0.95rem 3.4rem;
+      border-radius: 999px;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #0b1322;
+      background: linear-gradient(135deg, #f5d896 0%, #e0a952 55%, #c98e38 100%);
+      border: 1px solid rgba(255, 244, 214, 0.65);
+      box-shadow: 0 0 30px rgba(224, 169, 82, 0.42), 0 12px 28px rgba(0, 0, 0, 0.45);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    .btn-start:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 0 44px rgba(245, 216, 150, 0.65), 0 16px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .btn-start:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .cover-secondary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 1.4rem;
+    }
+
+    .btn-ghost-light {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0.55rem 1.25rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ede6d8;
+      font-size: 0.88rem;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: all 0.25s ease;
+    }
+
+    .btn-ghost-light:hover {
+      background: rgba(224, 169, 82, 0.18);
+      border-color: rgba(224, 169, 82, 0.55);
+      color: #fff6e3;
+    }
+
+    /* ============================================================
+       6. SCREEN 2: STANDALONE FULL-SCREEN CHAPTER COVER
+       ============================================================ */
+    #screen-chapter-cover {
+      z-index: 50;
+      background: #0b111a;
+    }
+
+    .ch-cover-artwork {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .ch-pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0.42rem 1.2rem;
+      border-radius: 999px;
+      background: rgba(10, 16, 26, 0.48);
+      border: 1px solid var(--ch-accent-border);
+      color: #f6e3be;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      margin-bottom: 1.2rem;
+    }
+
+    .ch-cover-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ch-accent);
+      box-shadow: 0 0 10px var(--ch-accent);
+    }
+
+    .ch-cover-title {
+      font-family: var(--font-prose);
+      font-size: clamp(2.3rem, 7.2vw, 4.35rem);
+      font-weight: 700;
+      line-height: 1.3;
+      color: #faf6ee;
+      margin: 0 0 1.25rem;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.72);
+    }
+
+    .ch-cover-teaser {
+      font-family: var(--font-prose);
+      font-size: clamp(1.12rem, 2.5vw, 1.42rem);
+      line-height: 1.85;
+      color: #dde3ee;
+      max-width: 580px;
+      margin: 1.25rem auto 0;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    .btn-enter-chapter {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2.2rem;
+      padding: 0.88rem 2.6rem;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0b111a;
+      background: linear-gradient(135deg, #f6e0ae 0%, var(--ch-accent) 100%);
+      border: 1px solid rgba(255, 248, 228, 0.55);
+      box-shadow: 0 0 26px rgba(224, 169, 82, 0.34), 0 12px 26px rgba(0, 0, 0, 0.45);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-enter-chapter:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 38px rgba(245, 216, 150, 0.55), 0 14px 32px rgba(0, 0, 0, 0.52);
+    }
+
+    .ch-cover-footer {
+      position: absolute;
+      bottom: 1.5rem;
+      left: 0;
+      right: 0;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .chapter-dots {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .chapter-dot-btn {
+      width: 28px;
+      height: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.16);
+      padding: 0;
+      transition: all 0.3s ease;
+    }
+
+    .chapter-dot-btn.active {
+      width: 46px;
+      background: var(--ch-accent);
+      border-color: rgba(255, 244, 218, 0.65);
+      box-shadow: 0 0 12px var(--ch-accent);
+    }
+
+    /* ============================================================
+       7. SCREEN 3: READING VIEW & STICKY HEADER
+       ============================================================ */
+    #screen-reader {
+      min-height: 100dvh;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+
+    #screen-reader.is-active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    #reader-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      width: 100%;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .reader-header-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0.7rem 1rem;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .icon-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0.44rem 0.78rem;
+      border-radius: 999px;
+      background: var(--header-pill-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .icon-pill-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--ch-accent-soft);
+    }
+
+    /* Prominently Centered Current Chapter Title in Top Bar */
+    .header-chapter-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      text-align: center;
+      min-width: 0;
+      background: transparent;
+      border: 0;
+      color: var(--text-primary);
+      padding: 0.15rem 0.5rem;
+    }
+
+    .header-ch-dot {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--ch-accent);
+      box-shadow: 0 0 10px var(--ch-accent);
+    }
+
+    .header-ch-text {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.4rem;
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text-primary);
+    }
+
+    .header-ch-num {
+      color: var(--accent);
+    }
+
+    .header-ch-sep {
+      color: var(--text-muted);
+    }
+
+    .header-ch-title {
+      font-family: var(--font-prose);
+      font-size: 1.12rem;
+    }
+
+    /* Thin progress bar at bottom of sticky header */
+    .header-progress-track {
+      position: absolute;
+      bottom: -1px;
+      right: 0;
+      width: 100%;
+      height: 2.5px;
+      background: transparent;
+    }
+
+    .header-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--ch-accent), #f7dfaa);
+      box-shadow: 0 0 10px var(--ch-accent);
+      transition: width 0.1s linear;
+    }
+
+    /* Reading Settings Popover */
+    #settings-popover {
+      position: fixed;
+      top: 66px;
+      left: 16px;
+      z-index: 45;
+      width: 268px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 1.1rem;
+      box-shadow: var(--shadow-popover);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px) scale(0.97);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #settings-popover.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .settings-group-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.55rem;
+      display: block;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .theme-choice {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.55rem 0.35rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .theme-choice.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--ch-accent-soft);
+    }
+
+    .font-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.35rem 0.5rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .font-step-btn {
+      width: 40px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: all 0.2s ease;
+    }
+    .font-step-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .font-size-readout {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .popover-action-btn {
+      width: 100%;
+      padding: 0.62rem 0.9rem;
+      border-radius: 12px;
+      border: 1px solid var(--ch-accent-border);
+      background: var(--ch-accent-soft);
+      color: var(--accent);
+      font-size: 0.86rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .popover-action-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    /* ============================================================
+       8. READER BODY & TYPOGRAPHY
+       ============================================================ */
+    #reader-body {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 2rem 1.35rem 5rem;
+    }
+
+    /* Top atmospheric banner card inside chapter reading view */
+    .chapter-banner {
+      position: relative;
+      border-radius: 24px;
+      padding: 2.6rem 1.8rem 2.2rem;
+      margin-bottom: 3rem;
+      text-align: center;
+      overflow: hidden;
+      background: var(--ch-banner-bg);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: var(--shadow-soft);
+      color: #f8f3ea;
+    }
+
+    .chapter-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 15%, rgba(255, 232, 185, 0.14), transparent 62%);
+      pointer-events: none;
+    }
+
+    .banner-eyebrow {
+      position: relative;
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ch-accent);
+      padding: 0.28rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid var(--ch-accent-border);
+      margin-bottom: 0.9rem;
+    }
+
+    .banner-title {
+      position: relative;
+      font-family: var(--font-prose);
+      font-size: clamp(2rem, 5.5vw, 3rem);
+      font-weight: 700;
+      margin: 0 0 0.85rem;
+      line-height: 1.3;
+      color: #faf5eb;
+    }
+
+    .banner-teaser {
+      position: relative;
+      font-family: var(--font-prose);
+      font-size: 1.12rem;
+      line-height: 1.8;
+      color: rgba(242, 238, 228, 0.88);
+      max-width: 520px;
+      margin: 0.95rem auto 1.45rem;
+    }
+
+    .banner-reopen-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0.45rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #f6ead4;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transition: all 0.22s ease;
+    }
+    .banner-reopen-btn:hover {
+      background: rgba(224, 169, 82, 0.22);
+      border-color: var(--ch-accent);
+    }
+
+    /* Prose column */
+    .prose-content {
+      font-family: var(--font-prose);
+      font-size: var(--prose-size);
+      line-height: 2.15;
+      color: var(--text-primary);
+      transition: font-size 0.2s ease, color 0.4s ease;
+    }
+
+    .scene-section {
+      scroll-margin-top: 96px;
+    }
+
+    .scene-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 3.2rem auto 2.8rem;
+      max-width: 240px;
+      opacity: 0.65;
+    }
+    .scene-divider::before,
+    .scene-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+    .scene-divider span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .scene-title {
+      font-family: var(--font-prose);
+      font-size: clamp(1.48rem, 3.6vw, 1.88rem);
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 1.45rem;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      line-height: 1.45;
+    }
+
+    .scene-title::before {
+      content: '';
+      width: 4px;
+      height: 1.05em;
+      border-radius: 999px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .prose-content p {
+      margin: 0 0 1.4em;
+      text-align: justify;
+      text-justify: inter-word;
+    }
+
+    .prose-content p.dialogue {
+      text-align: right;
+      background: var(--bg-dialogue);
+      border-right: 3px solid var(--accent);
+      padding: 0.68rem 1.15rem;
+      border-radius: 12px 4px 4px 12px;
+      margin: 1.15em 0;
+      font-style: normal;
+      transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .prose-content p.dialogue-cont {
+      text-align: right;
+      background: var(--bg-dialogue);
+      border-right: 3px solid var(--accent);
+      padding: 0.62rem 1.15rem;
+      border-radius: 12px 4px 4px 12px;
+      margin: -0.55em 0 1.15em;
+      transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .prose-content blockquote.aside-note {
+      margin: 1.8em 0;
+      padding: 1.1rem 1.35rem;
+      border-radius: 16px;
+      background: var(--bg-aside);
+      border: 1px solid var(--ch-accent-border);
+      border-right: 4px solid var(--accent);
+      color: var(--text-primary);
+      font-size: 0.96em;
+      line-height: 2;
+      transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    /* End-of-Chapter Footer Navigation */
+    .chapter-footer {
+      margin-top: 4rem;
+      padding-top: 2.2rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .ending-box {
+      text-align: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--ch-accent-border);
+      border-radius: 22px;
+      padding: 2.4rem 1.6rem;
+      margin-bottom: 1.8rem;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .ending-box h3 {
+      font-family: var(--font-prose);
+      font-size: clamp(1.7rem, 4vw, 2.2rem);
+      color: var(--accent);
+      margin: 0.7rem 0 0.5rem;
+    }
+
+    .ending-box p {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      margin: 0;
+      line-height: 1.8;
+    }
+
+    .chapter-nav-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.95rem;
+    }
+
+    .nav-card-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+      padding: 1.1rem 1.3rem;
+      border-radius: 18px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      text-align: right;
+      transition: all 0.25s ease;
+    }
+
+    .nav-card-btn.primary {
+      background: var(--ch-accent-soft);
+      border-color: var(--ch-accent-border);
+    }
+
+    .nav-card-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .nav-card-btn .nav-meta {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .nav-card-btn .nav-label {
+      font-family: var(--font-prose);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* ============================================================
+       9. SLIDE-OUT CHAPTERS & SCENES DRAWER (RTL Right)
+       ============================================================ */
+    #drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(5, 9, 16, 0.56);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    #drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    #chapters-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 80;
+      height: 100%;
+      width: min(350px, 90vw);
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-subtle);
+      box-shadow: -18px 0 48px rgba(0, 0, 0, 0.38);
+      transform: translateX(100%);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #chapters-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 1.25rem 1.25rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .drawer-header h2 {
+      font-family: var(--font-prose);
+      font-size: 1.4rem;
+      margin: 0;
+      color: var(--accent);
+    }
+
+    .drawer-header p {
+      margin: 0.15rem 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .drawer-scroll {
+      padding: 1rem;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .drawer-ch-card {
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-page);
+      overflow: hidden;
+      transition: border-color 0.25s ease;
+    }
+
+    .drawer-ch-card.active {
+      border-color: var(--accent);
+    }
+
+    .drawer-ch-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.9rem 0.95rem;
+      background: transparent;
+      border: 0;
+      text-align: right;
+      color: var(--text-primary);
+    }
+
+    .drawer-ch-swatch {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f8e3b8;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .swatch-ch1 { background: linear-gradient(135deg, #0b1629, #253d60); }
+    .swatch-ch2 { background: linear-gradient(135deg, #0d1d22, #23494f); }
+    .swatch-ch3 { background: linear-gradient(135deg, #17162a, #413e63); }
+
+    .drawer-ch-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .drawer-ch-num {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .drawer-ch-name {
+      display: block;
+      font-family: var(--font-prose);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .drawer-scenes-list {
+      border-top: 1px solid var(--border-subtle);
+      padding: 0.45rem 0.7rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .drawer-scene-btn {
+      width: 100%;
+      text-align: right;
+      background: transparent;
+      border: 0;
+      border-radius: 9px;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .drawer-scene-btn:hover {
+      background: var(--ch-accent-soft);
+      color: var(--text-primary);
+    }
+
+    .drawer-footer {
+      padding: 0.9rem 1rem 1.1rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* ============================================================
+       10. RESPONSIVE TWEAKS
+       ============================================================ */
+    @media (max-width: 680px) {
+      .reader-header-inner {
+        padding: 0.6rem 0.7rem;
+        gap: 0.45rem;
+      }
+      .hide-sm {
+        display: none;
+      }
+      .icon-pill-btn {
+        padding: 0.44rem 0.6rem;
+      }
+      /* Two-line clean chapter title stacking on narrow mobile screens */
+      .header-ch-text {
+        flex-direction: column;
+        gap: 0.05rem;
+        font-size: 0.74rem;
+      }
+      .header-ch-sep {
+        display: none;
+      }
+      .header-ch-title {
+        font-size: 0.95rem;
+        line-height: 1.25;
+      }
+      .header-ch-dot {
+        display: none;
+      }
+      #reader-body {
+        padding: 1.35rem 1.05rem 4rem;
+      }
+      .prose-content p {
+        text-align: right;
+      }
+      .chapter-banner {
+        padding: 2rem 1.2rem 1.7rem;
+        border-radius: 18px;
+      }
+      .ch-cover-footer {
+        padding: 0 1rem;
+      }
+      #settings-popover {
+        left: 12px;
+        right: 12px;
+        width: auto;
+      }
+    }
+  </style>
+</head>
+<body data-chapter="ch1">
+
+  <!-- ============================================================
+       SCREEN 1: MAIN LANDING / COVER SCREEN
+       ============================================================ -->
+  <section id="screen-cover" class="fullscreen-screen is-active" aria-label="غلاف رواية تحت الأنقاض">
+    <!-- Handcrafted Multi-Layer Offline SVG Illustration: Midnight River, Bridge & Lanterns -->
+    <svg class="scene-svg-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="cov-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#050a14" />
+          <stop offset="52%" stop-color="#0d1a30" />
+          <stop offset="100%" stop-color="#1a2f4d" />
+        </linearGradient>
+        <linearGradient id="cov-water" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#10223b" />
+          <stop offset="45%" stop-color="#091526" />
+          <stop offset="100%" stop-color="#040913" />
+        </linearGradient>
+        <radialGradient id="cov-moon-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#f7e8c6" stop-opacity="0.34" />
+          <stop offset="45%" stop-color="#e0a952" stop-opacity="0.09" />
+          <stop offset="100%" stop-color="#e0a952" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="cov-lantern-g" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffebb5" stop-opacity="0.92" />
+          <stop offset="35%" stop-color="#e0a952" stop-opacity="0.4" />
+          <stop offset="100%" stop-color="#e0a952" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="cov-mist" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#7fa2c9" stop-opacity="0" />
+          <stop offset="50%" stop-color="#a8c2de" stop-opacity="0.16" />
+          <stop offset="100%" stop-color="#7fa2c9" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+
+      <!-- Sky -->
+      <rect width="1440" height="585" fill="url(#cov-sky)" />
+
+      <!-- Stars -->
+      <g fill="#f3ebd8">
+        <circle class="anim-star-1" cx="140" cy="110" r="1.5" />
+        <circle class="anim-star-2" cx="280" cy="70" r="1.2" />
+        <circle class="anim-star-1" cx="460" cy="145" r="1.6" />
+        <circle class="anim-star-2" cx="620" cy="60" r="1.3" />
+        <circle class="anim-star-1" cx="810" cy="125" r="1.8" />
+        <circle class="anim-star-2" cx="990" cy="82" r="1.2" />
+        <circle class="anim-star-1" cx="1180" cy="150" r="1.6" />
+        <circle class="anim-star-2" cx="1320" cy="95" r="1.3" />
+        <circle cx="350" cy="210" r="1" opacity="0.55" />
+        <circle cx="710" cy="190" r="1.1" opacity="0.5" />
+        <circle cx="1070" cy="220" r="1" opacity="0.6" />
+        <circle cx="195" cy="260" r="1" opacity="0.4" />
+        <circle cx="1260" cy="255" r="1.1" opacity="0.45" />
+      </g>
+
+      <!-- Crescent Moon -->
+      <circle cx="310" cy="175" r="135" fill="url(#cov-moon-glow)" />
+      <g transform="translate(310,175)">
+        <circle r="34" fill="#f5e3be" />
+        <circle cx="13" cy="-9" r="30" fill="#0d192d" />
+      </g>
+
+      <!-- Distant Soft Hills -->
+      <path d="M0 570 Q240 465 510 540 T1060 520 Q1270 465 1440 545 L1440 595 L0 595 Z" fill="#0a1526" />
+
+      <!-- Calm River -->
+      <rect y="585" width="1440" height="315" fill="url(#cov-water)" />
+
+      <!-- Soft Bridge Reflection -->
+      <path d="M260 585 Q720 695 1180 585 L1180 612 Q720 715 260 612 Z" fill="#060c17" opacity="0.42" />
+
+      <!-- Stone Bridge Silhouette -->
+      <path d="M0 575 L190 575 Q720 442 1250 575 L1440 575 L1440 605 L1250 605 Q720 480 190 605 L0 605 Z" fill="#060c16" />
+      <rect x="440" y="542" width="10" height="58" fill="#060c16" />
+      <rect x="615" y="514" width="10" height="84" fill="#060c16" />
+      <rect x="815" y="514" width="10" height="84" fill="#060c16" />
+      <rect x="990" y="542" width="10" height="58" fill="#060c16" />
+
+      <!-- Warm Bridge Lanterns -->
+      <g class="anim-lamp">
+        <circle cx="445" cy="534" r="36" fill="url(#cov-lantern-g)" />
+        <circle cx="445" cy="534" r="4" fill="#fff2cc" />
+        <circle cx="720" cy="500" r="44" fill="url(#cov-lantern-g)" />
+        <circle cx="720" cy="500" r="4.5" fill="#fff2cc" />
+        <circle cx="995" cy="534" r="36" fill="url(#cov-lantern-g)" />
+        <circle cx="995" cy="534" r="4" fill="#fff2cc" />
+      </g>
+
+      <!-- Floating River Lanterns & Shimmer Reflections -->
+      <g class="anim-shimmer">
+        <ellipse cx="445" cy="645" rx="46" ry="7" fill="url(#cov-lantern-g)" />
+        <ellipse cx="720" cy="665" rx="68" ry="9" fill="url(#cov-lantern-g)" />
+        <ellipse cx="995" cy="648" rx="48" ry="7" fill="url(#cov-lantern-g)" />
+        <ellipse cx="305" cy="725" rx="42" ry="6" fill="url(#cov-lantern-g)" />
+        <ellipse cx="595" cy="755" rx="55" ry="7" fill="url(#cov-lantern-g)" />
+        <ellipse cx="875" cy="740" rx="50" ry="6.5" fill="url(#cov-lantern-g)" />
+        <ellipse cx="1145" cy="720" rx="38" ry="5.5" fill="url(#cov-lantern-g)" />
+      </g>
+
+      <!-- Gentle Floating Sky Lanterns / Fireflies -->
+      <g class="anim-lantern-1">
+        <circle cx="240" cy="390" r="22" fill="url(#cov-lantern-g)" />
+        <circle cx="240" cy="390" r="2.8" fill="#ffe9b0" />
+      </g>
+      <g class="anim-lantern-2">
+        <circle cx="1120" cy="340" r="24" fill="url(#cov-lantern-g)" />
+        <circle cx="1120" cy="340" r="3" fill="#ffe9b0" />
+      </g>
+      <g class="anim-lantern-3">
+        <circle cx="930" cy="430" r="18" fill="url(#cov-lantern-g)" />
+        <circle cx="930" cy="430" r="2.2" fill="#ffe9b0" />
+      </g>
+      <g class="anim-lantern-2">
+        <circle cx="520" cy="330" r="16" fill="url(#cov-lantern-g)" />
+        <circle cx="520" cy="330" r="2" fill="#ffe9b0" />
+      </g>
+
+      <!-- Drifting Mist Layers -->
+      <ellipse class="anim-mist-1" cx="420" cy="590" rx="390" ry="28" fill="url(#cov-mist)" />
+      <ellipse class="anim-mist-2" cx="1040" cy="600" rx="420" ry="30" fill="url(#cov-mist)" />
+
+      <!-- Foreground Riverbank Reeds Silhouette -->
+      <g fill="#040810">
+        <path d="M0 900 L0 740 Q32 765 55 810 Q75 730 92 715 Q82 775 110 835 Q150 785 185 860 L260 900 Z" />
+        <path d="M1440 900 L1440 735 Q1405 760 1385 805 Q1365 725 1345 710 Q1355 775 1320 830 Q1285 785 1245 855 L1170 900 Z" />
+      </g>
+    </svg>
+
+    <div class="scrim-radial"></div>
+
+    <div class="screen-content">
+      <p class="cover-eyebrow">رحلة بين الصداقة… والسر</p>
+      <div class="ornament" style="margin-bottom: 1rem;" aria-hidden="true">
+        <span class="ornament-diamond"></span>
+      </div>
+      <h1 class="cover-title">رواية تحت الأنقاض</h1>
+      <p class="cover-subtitle">ثلاثة فصول متصلة</p>
+      <div class="ornament" style="margin-top: 1.25rem;" aria-hidden="true">
+        <span class="ornament-diamond"></span>
+      </div>
+
+      <div>
+        <button id="btn-start" class="btn-start" type="button" aria-label="ابدأ الشابتر الأول">
+          <span dir="ltr">Start</span>
+        </button>
+      </div>
+
+      <div class="cover-secondary-actions">
+        <button id="btn-cover-toc" class="btn-ghost-light" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="16" y2="12"></line>
+            <line x1="4" y1="18" x2="12" y2="18"></line>
+          </svg>
+          <span>فهرس الشباتر</span>
+        </button>
+
+        <button id="btn-cover-continue" class="btn-ghost-light" type="button" hidden>
+          <span>متابعة القراءة</span>
+          <span aria-hidden="true">←</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCREEN 2: STANDALONE FULL-SCREEN CHAPTER COVER / INTERLUDE
+       ============================================================ -->
+  <section id="screen-chapter-cover" class="fullscreen-screen" aria-label="غلاف الشابتر">
+    <div id="ch-cover-art-slot" class="ch-cover-artwork" aria-hidden="true"></div>
+    <div class="scrim-radial"></div>
+
+    <div class="screen-content">
+      <div class="ch-pill-badge">
+        <span class="ch-cover-dot"></span>
+        <span id="ch-cover-number">الشابتر الأول</span>
+      </div>
+      <h2 id="ch-cover-title" class="ch-cover-title">ليلة النهر المنوّر</h2>
+      <div class="ornament" aria-hidden="true">
+        <span class="ornament-diamond"></span>
+      </div>
+      <p id="ch-cover-teaser" class="ch-cover-teaser"></p>
+
+      <div>
+        <button id="btn-enter-reading" class="btn-enter-chapter" type="button">
+          <span>ابدأ القراءة</span>
+          <span aria-hidden="true">←</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="ch-cover-footer">
+      <button id="btn-chcover-home" class="btn-ghost-light" type="button">
+        <span aria-hidden="true">→</span>
+        <span>العودة للغلاف</span>
+      </button>
+
+      <div class="chapter-dots" role="tablist" aria-label="اختيار الشابتر">
+        <button class="chapter-dot-btn" type="button" data-dot-ch="ch1" aria-label="الشابتر الأول"></button>
+        <button class="chapter-dot-btn" type="button" data-dot-ch="ch2" aria-label="الشابتر الثاني"></button>
+        <button class="chapter-dot-btn" type="button" data-dot-ch="ch3" aria-label="الشابتر الثالث"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCREEN 3: CHAPTER READING VIEW
+       ============================================================ -->
+  <div id="screen-reader" hidden>
+    <!-- Sticky Top Header: Always Displays Current Chapter Clearly -->
+    <header id="reader-header">
+      <div class="reader-header-inner">
+        <!-- Right (RTL Start): Home & Index -->
+        <div class="header-actions">
+          <button id="btn-reader-home" class="icon-pill-btn" type="button" title="الغلاف الرئيسي" aria-label="العودة للغلاف">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5"></path>
+              <path d="M5 9.5V20h14V9.5"></path>
+            </svg>
+            <span class="hide-sm">الغلاف</span>
+          </button>
+
+          <button id="btn-reader-toc" class="icon-pill-btn" type="button" title="فهرس الشباتر" aria-label="فتح الفهرس">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="4" y1="12" x2="16" y2="12"></line>
+              <line x1="4" y1="18" x2="12" y2="18"></line>
+            </svg>
+            <span class="hide-sm">الفهرس</span>
+          </button>
+        </div>
+
+        <!-- Center: ALWAYS clearly visible Chapter Label & Title -->
+        <button id="btn-header-chapter" class="header-chapter-center" type="button" title="عرض صورة الشابتر">
+          <span class="header-ch-dot" aria-hidden="true"></span>
+          <span class="header-ch-text">
+            <span id="header-ch-num" class="header-ch-num">الشابتر الأول</span>
+            <span class="header-ch-sep" aria-hidden="true">:</span>
+            <span id="header-ch-title" class="header-ch-title">ليلة النهر المنوّر</span>
+          </span>
+        </button>
+
+        <!-- Left (RTL End): Reading Settings Popover Trigger -->
+        <div class="header-actions">
+          <button id="btn-settings-toggle" class="icon-pill-btn" type="button" title="إعدادات القراءة" aria-label="إعدادات القراءة">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span class="hide-sm">إعدادات</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="header-progress-track" aria-hidden="true">
+        <div id="reading-progress" class="header-progress-fill"></div>
+      </div>
+    </header>
+
+    <!-- Main Prose Body -->
+    <main id="reader-body">
+      <div id="chapter-banner-slot"></div>
+      <article id="chapter-prose" class="prose-content"></article>
+      <footer id="chapter-footer-slot" class="chapter-footer"></footer>
+    </main>
+  </div>
+
+  <!-- Reading Settings Popover -->
+  <div id="settings-popover" role="dialog" aria-label="إعدادات القراءة">
+    <span class="settings-group-label">وضع القراءة</span>
+    <div class="theme-grid">
+      <button type="button" class="theme-choice" data-theme-set="night">
+        <span aria-hidden="true">🌙</span>
+        <span>ليلي</span>
+      </button>
+      <button type="button" class="theme-choice" data-theme-set="sepia">
+        <span aria-hidden="true">📜</span>
+        <span>ورقي</span>
+      </button>
+      <button type="button" class="theme-choice" data-theme-set="light">
+        <span aria-hidden="true">☀️</span>
+        <span>نهاري</span>
+      </button>
+    </div>
+
+    <span class="settings-group-label">حجم الخط</span>
+    <div class="font-row">
+      <button id="btn-font-dec" type="button" class="font-step-btn" aria-label="تصغير الخط">أ-</button>
+      <span id="font-size-readout" class="font-size-readout">20px</span>
+      <button id="btn-font-inc" type="button" class="font-step-btn" aria-label="تكبير الخط">أ+</button>
+    </div>
+
+    <button id="btn-popover-reopen-cover" type="button" class="popover-action-btn">
+      عرض صورة الشابتر
+    </button>
+  </div>
+
+  <!-- Slide-Out Chapters & Scenes Drawer -->
+  <div id="drawer-backdrop"></div>
+  <aside id="chapters-drawer" aria-label="فهرس الشباتر والمشاهد">
+    <div class="drawer-header">
+      <div>
+        <h2>فهرس الشباتر</h2>
+        <p>رواية تحت الأنقاض — ٣ شباتر</p>
+      </div>
+      <button id="btn-drawer-close" class="icon-pill-btn" type="button" aria-label="إغلاق الفهرس">✕</button>
+    </div>
+    <div id="drawer-list" class="drawer-scroll"></div>
+    <div class="drawer-footer">
+      <button id="btn-drawer-home" class="popover-action-btn" type="button">العودة للغلاف الرئيسي</button>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         1. HANDCRAFTED OFFLINE MULTI-LAYER SVG ARTWORK PER CHAPTER
+         ============================================================ */
+      const CHAPTER_ART = {
+        ch1: `
+          <svg class="scene-svg-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="c1-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#050b16"/>
+                <stop offset="55%" stop-color="#0e1e38"/>
+                <stop offset="100%" stop-color="#1d3556"/>
+              </linearGradient>
+              <linearGradient id="c1-water" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#142945"/>
+                <stop offset="55%" stop-color="#0a172b"/>
+                <stop offset="100%" stop-color="#050b15"/>
+              </linearGradient>
+              <radialGradient id="c1-gold" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff0c4" stop-opacity="0.95"/>
+                <stop offset="38%" stop-color="#e0a952" stop-opacity="0.38"/>
+                <stop offset="100%" stop-color="#e0a952" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="c1-mist" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#8ab0da" stop-opacity="0"/>
+                <stop offset="50%" stop-color="#bfd4eb" stop-opacity="0.16"/>
+                <stop offset="100%" stop-color="#8ab0da" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect width="1440" height="575" fill="url(#c1-sky)"/>
+            <g fill="#f7eed8">
+              <circle class="anim-star-1" cx="120" cy="115" r="1.5"/>
+              <circle class="anim-star-2" cx="310" cy="80" r="1.3"/>
+              <circle class="anim-star-1" cx="540" cy="135" r="1.7"/>
+              <circle class="anim-star-2" cx="760" cy="70" r="1.2"/>
+              <circle class="anim-star-1" cx="980" cy="128" r="1.6"/>
+              <circle class="anim-star-2" cx="1240" cy="90" r="1.4"/>
+              <circle cx="420" cy="220" r="1" opacity="0.5"/>
+              <circle cx="880" cy="210" r="1" opacity="0.5"/>
+              <circle cx="1110" cy="240" r="1.1" opacity="0.45"/>
+            </g>
+            <!-- Crescent Moon -->
+            <circle cx="1110" cy="168" r="130" fill="url(#c1-gold)" opacity="0.45"/>
+            <g transform="translate(1110,168)">
+              <circle r="33" fill="#f6e5c0"/>
+              <circle cx="13" cy="-8" r="29" fill="#0d1b33"/>
+            </g>
+            <!-- Distant Trees & Hills -->
+            <path d="M0 570 Q280 480 620 555 T1440 530 L1440 590 L0 590 Z" fill="#0a1628"/>
+            <!-- Calm River -->
+            <rect y="575" width="1440" height="325" fill="url(#c1-water)"/>
+            <!-- Curved Stone Bridge -->
+            <path d="M0 568 L170 568 Q720 432 1270 568 L1440 568 L1440 600 L1270 600 Q720 472 170 600 L0 600 Z" fill="#060c17"/>
+            <path d="M260 575 Q720 690 1180 575 L1180 600 Q720 710 260 600 Z" fill="#040812" opacity="0.45"/>
+            <!-- Bridge Lanterns -->
+            <g class="anim-lamp">
+              <circle cx="470" cy="526" r="34" fill="url(#c1-gold)"/>
+              <circle cx="720" cy="492" r="46" fill="url(#c1-gold)"/>
+              <circle cx="970" cy="526" r="34" fill="url(#c1-gold)"/>
+            </g>
+            <!-- Festival Lanterns Rising & Floating -->
+            <g class="anim-lantern-1"><circle cx="290" cy="360" r="22" fill="url(#c1-gold)"/><circle cx="290" cy="360" r="2.6" fill="#fff0c8"/></g>
+            <g class="anim-lantern-2"><circle cx="520" cy="310" r="18" fill="url(#c1-gold)"/><circle cx="520" cy="310" r="2.2" fill="#fff0c8"/></g>
+            <g class="anim-lantern-3"><circle cx="890" cy="375" r="24" fill="url(#c1-gold)"/><circle cx="890" cy="375" r="2.8" fill="#fff0c8"/></g>
+            <g class="anim-lantern-2"><circle cx="1220" cy="410" r="20" fill="url(#c1-gold)"/><circle cx="1220" cy="410" r="2.4" fill="#fff0c8"/></g>
+            <!-- Water Lantern Reflections -->
+            <g class="anim-shimmer">
+              <ellipse cx="470" cy="645" rx="48" ry="6.5" fill="url(#c1-gold)"/>
+              <ellipse cx="720" cy="672" rx="76" ry="9" fill="url(#c1-gold)"/>
+              <ellipse cx="970" cy="648" rx="48" ry="6.5" fill="url(#c1-gold)"/>
+              <ellipse cx="320" cy="735" rx="40" ry="6" fill="url(#c1-gold)"/>
+              <ellipse cx="615" cy="765" rx="56" ry="7" fill="url(#c1-gold)"/>
+              <ellipse cx="860" cy="742" rx="50" ry="6.5" fill="url(#c1-gold)"/>
+              <ellipse cx="1130" cy="725" rx="36" ry="5" fill="url(#c1-gold)"/>
+            </g>
+            <!-- Two Distant Tiny Warm Lights (The Secret Spot) -->
+            <circle cx="185" cy="560" r="12" fill="url(#c1-gold)" opacity="0.7"/>
+            <circle cx="204" cy="563" r="10" fill="url(#c1-gold)" opacity="0.6"/>
+            <ellipse class="anim-mist-1" cx="460" cy="585" rx="400" ry="26" fill="url(#c1-mist)"/>
+            <ellipse class="anim-mist-2" cx="1020" cy="596" rx="420" ry="28" fill="url(#c1-mist)"/>
+            <!-- Reeds -->
+            <path d="M0 900 L0 740 Q38 770 68 820 Q92 730 112 720 Q100 785 135 840 L215 900 Z" fill="#040810"/>
+            <path d="M1440 900 L1440 735 Q1398 765 1372 812 Q1350 725 1330 715 Q1340 780 1308 835 L1225 900 Z" fill="#040810"/>
+          </svg>
+        `,
+        ch2: `
+          <svg class="scene-svg-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="c2-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#081317"/>
+                <stop offset="56%" stop-color="#11272d"/>
+                <stop offset="100%" stop-color="#1d3c42"/>
+              </linearGradient>
+              <linearGradient id="c2-water" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#142d33"/>
+                <stop offset="55%" stop-color="#0b1a1e"/>
+                <stop offset="100%" stop-color="#060f12"/>
+              </linearGradient>
+              <radialGradient id="c2-hearth" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffe5ad" stop-opacity="0.95"/>
+                <stop offset="40%" stop-color="#e2a05e" stop-opacity="0.42"/>
+                <stop offset="100%" stop-color="#e2a05e" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="c2-fog" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#9dc0c4" stop-opacity="0"/>
+                <stop offset="50%" stop-color="#bad6d8" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#9dc0c4" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect width="1440" height="585" fill="url(#c2-sky)"/>
+            <!-- Hazy Clouds & Peeking Stars -->
+            <g fill="#edf3f2">
+              <circle class="anim-star-1" cx="220" cy="120" r="1.4"/>
+              <circle class="anim-star-2" cx="430" cy="85" r="1.3"/>
+              <circle class="anim-star-1" cx="710" cy="110" r="1.5"/>
+              <circle class="anim-star-2" cx="1010" cy="95" r="1.3"/>
+              <circle class="anim-star-1" cx="1260" cy="135" r="1.5"/>
+            </g>
+            <!-- Layered Misty Pines / Banks -->
+            <path d="M0 585 Q320 470 720 545 T1440 500 L1440 595 L0 595 Z" fill="#0d2025"/>
+            <g fill="#08161a">
+              <polygon points="880,565 920,420 960,565"/>
+              <polygon points="930,570 978,395 1026,570"/>
+              <polygon points="1005,575 1055,440 1105,575"/>
+              <polygon points="1245,570 1295,415 1345,570"/>
+              <polygon points="1310,575 1365,385 1420,575"/>
+            </g>
+            <!-- Calm Misty River -->
+            <rect y="585" width="1440" height="315" fill="url(#c2-water)"/>
+            <!-- Cozy Wooden Fisherman's Cabin -->
+            <g transform="translate(1035,455)">
+              <rect x="0" y="52" width="185" height="90" rx="3" fill="#091519"/>
+              <polygon points="-24,58 92,-4 208,58" fill="#061014"/>
+              <!-- Chimney -->
+              <rect x="135" y="4" width="22" height="34" fill="#061014"/>
+              <!-- Warm Glowing Oil-Lamp Window -->
+              <circle class="anim-lamp" cx="92" cy="94" r="95" fill="url(#c2-hearth)" opacity="0.65"/>
+              <rect x="66" y="76" width="52" height="38" rx="4" fill="#f7cf86"/>
+              <line x1="92" y1="76" x2="92" y2="114" stroke="#182022" stroke-width="3"/>
+              <line x1="66" y1="95" x2="118" y2="95" stroke="#182022" stroke-width="3"/>
+              <!-- Pier -->
+              <rect x="-110" y="138" width="120" height="8" fill="#071216"/>
+              <rect x="-95" y="142" width="7" height="34" fill="#071216"/>
+              <rect x="-45" y="142" width="7" height="34" fill="#071216"/>
+            </g>
+            <!-- Long Gentle Warm Lamp Reflection on River -->
+            <g class="anim-shimmer">
+              <ellipse cx="1127" cy="645" rx="68" ry="12" fill="url(#c2-hearth)" opacity="0.62"/>
+              <ellipse cx="1127" cy="698" rx="52" ry="9" fill="url(#c2-hearth)" opacity="0.45"/>
+              <ellipse cx="1127" cy="752" rx="38" ry="7" fill="url(#c2-hearth)" opacity="0.32"/>
+            </g>
+            <!-- Moored Wooden Rowboat -->
+            <g class="anim-boat" transform="translate(815,650)">
+              <path d="M0 10 Q75 44 155 10 L138 28 Q75 50 18 28 Z" fill="#061013"/>
+              <line x1="155" y1="10" x2="215" y2="-38" stroke="#142b31" stroke-width="1.5" opacity="0.7"/>
+            </g>
+            <!-- Soft Fog Bands -->
+            <ellipse class="anim-mist-1" cx="420" cy="575" rx="440" ry="38" fill="url(#c2-fog)"/>
+            <ellipse class="anim-mist-2" cx="980" cy="610" rx="480" ry="36" fill="url(#c2-fog)"/>
+            <ellipse class="anim-mist-1" cx="680" cy="690" rx="460" ry="30" fill="url(#c2-fog)"/>
+            <!-- Foreground Reeds -->
+            <path d="M0 900 L0 725 Q40 760 72 820 Q105 715 125 705 Q110 780 150 845 L240 900 Z" fill="#040a0c"/>
+          </svg>
+        `,
+        ch3: `
+          <svg class="scene-svg-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="c3-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#141326"/>
+                <stop offset="48%" stop-color="#2c294a"/>
+                <stop offset="82%" stop-color="#5a4f73"/>
+                <stop offset="100%" stop-color="#9e8788"/>
+              </linearGradient>
+              <linearGradient id="c3-water" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4d4466"/>
+                <stop offset="42%" stop-color="#26233d"/>
+                <stop offset="100%" stop-color="#100f1f"/>
+              </linearGradient>
+              <radialGradient id="c3-horizon-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#f2d4a7" stop-opacity="0.45"/>
+                <stop offset="55%" stop-color="#c9a5a2" stop-opacity="0.16"/>
+                <stop offset="100%" stop-color="#c9a5a2" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="c3-lantern-reunion" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff0cc" stop-opacity="0.95"/>
+                <stop offset="40%" stop-color="#d8b27c" stop-opacity="0.42"/>
+                <stop offset="100%" stop-color="#d8b27c" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="c3-mist" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#c9c2de" stop-opacity="0"/>
+                <stop offset="50%" stop-color="#e3d8e8" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#c9c2de" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect width="1440" height="575" fill="url(#c3-sky)"/>
+            <!-- Pre-Dawn Horizon Glow -->
+            <ellipse cx="720" cy="575" rx="580" ry="180" fill="url(#c3-horizon-glow)"/>
+            <!-- Fading Twilight Stars -->
+            <g fill="#f0ecf8">
+              <circle class="anim-star-1" cx="180" cy="110" r="1.4"/>
+              <circle class="anim-star-2" cx="410" cy="75" r="1.1"/>
+              <circle class="anim-star-1" cx="690" cy="120" r="1.3"/>
+              <circle class="anim-star-2" cx="1020" cy="88" r="1.2"/>
+              <circle class="anim-star-1" cx="1270" cy="145" r="1.4"/>
+            </g>
+            <!-- Soft Silver Moon -->
+            <circle cx="720" cy="215" r="95" fill="url(#c3-horizon-glow)" opacity="0.5"/>
+            <circle cx="720" cy="215" r="24" fill="#eef1f8" opacity="0.88"/>
+            <!-- Far Riverbank & Faint Abandoned Shelter Silhouette -->
+            <path d="M0 570 Q340 505 720 555 T1440 520 L1440 585 L0 585 Z" fill="#1b1930"/>
+            <g transform="translate(300,485)" fill="#131124">
+              <rect x="0" y="34" width="140" height="52"/>
+              <polygon points="-14,36 70,2 154,36"/>
+              <rect x="140" y="54" width="48" height="32" opacity="0.72"/>
+            </g>
+            <!-- Wide Calm Silver-Indigo River -->
+            <rect y="575" width="1440" height="325" fill="url(#c3-water)"/>
+            <!-- Moonlight Silver Path on River -->
+            <g class="anim-shimmer" fill="#e6def2" opacity="0.24">
+              <ellipse cx="720" cy="612" rx="75" ry="5"/>
+              <ellipse cx="720" cy="645" rx="95" ry="6"/>
+              <ellipse cx="720" cy="686" rx="115" ry="7"/>
+              <ellipse cx="720" cy="735" rx="130" ry="8"/>
+            </g>
+            <!-- Two Soft Glowing Lanterns Meeting Near the Shore (Reunion Symbol) -->
+            <g class="anim-lamp">
+              <circle cx="385" cy="570" r="40" fill="url(#c3-lantern-reunion)"/>
+              <circle cx="385" cy="570" r="4.2" fill="#fff3d4"/>
+              <circle cx="425" cy="568" r="36" fill="url(#c3-lantern-reunion)"/>
+              <circle cx="425" cy="568" r="4" fill="#fff3d4"/>
+              <ellipse cx="405" cy="635" rx="58" ry="8" fill="url(#c3-lantern-reunion)" opacity="0.48"/>
+            </g>
+            <!-- Gentle Rippling Mist -->
+            <ellipse class="anim-mist-1" cx="460" cy="585" rx="450" ry="30" fill="url(#c3-mist)"/>
+            <ellipse class="anim-mist-2" cx="1010" cy="605" rx="430" ry="28" fill="url(#c3-mist)"/>
+            <!-- Near Bank Silhouette -->
+            <path d="M0 900 L0 790 Q280 765 560 855 L640 900 Z" fill="#0b0a16"/>
+            <path d="M1440 900 L1440 770 Q1180 760 920 845 L820 900 Z" fill="#0b0a16"/>
+          </svg>
+        `
+      };
+
+      /* ============================================================
+         2. COMPLETE VERBATIM NOVEL DATA (All 3 Chapters)
+         ============================================================ */
+      const CHAPTERS = [
+        {
+          id: 'ch1',
+          numberLabel: 'الشابتر الأول',
+          shortNum: '١',
+          title: 'ليلة النهر المنوّر',
+          teaser: 'خمسة عشر عاماً على ضفاف نفس النهر… حتى تغيّر كل شيء في ليلة واحدة.',
+          swatchClass: 'swatch-ch1',
+          sections: [
+            {
+              id: 'ch1-s1',
+              title: '١. صداقة عمر… وشيء اتغيّر',
+              blocks: [
+                { t: 'p', c: 'في قرية هادية على ضفاف نهر، اتربّى اتنين صحاب مفيش بينهم ولا سر: <strong>علي</strong> و<strong>حسين</strong>. من وهما صغيرين وهما مع بعض في كل حتة، مالهمش غير بعض. كان ليهم مكان خاص بعيد عن دوشة الناس، يقعدوا دايماً ناحية الجسر اللي على النهر ويتكلموا بالساعات.' },
+                { t: 'p', c: 'في يوم من الأيام، شاف <strong>علي</strong> بنت جديدة في القرية لأول مرة — بنت حلوة اسمها <strong>ليلى</strong>. حبّها جداً، وحاول يوصلها بكل الأشكال لحد ما عرف يوصلها فعلاً وبدأوا يتكلموا مع بعض… بس الغريب إنه عمل كل ده من غير ما <strong>حسين</strong> يعرف حرف واحد.' },
+                { t: 'p', c: 'الفترة دي حسين بدأ يحس إن علي اتغيّر، ومبقاش يتكلم معاه زي الأول. افتكره مخنوق، فقعد معاه أكتر من مرة يعرف ماله وليه متغير كده، بس علي مكنش راضي يقوله.' },
+                { t: 'p', c: 'وكان في القرية <strong>عيد سنوي</strong> مميز، النهر في ليلته بينوّر بالليل. <strong>بقالهم ١٥ سنة</strong> وعلي وحسين متعودين دايماً في اليوم ده يروحوا مكانهم البعيد على النهر، يقعدوا ويتكلموا.' },
+                { t: 'p', c: 'وقبل العيد بأسبوع، حسين مكانش مرتاح خالص. مكنوش ولا بيشوفوا بعض ولا بيتكلموا، وحسين أصلاً مالوش صحاب غيره. كان زعلان أوي، بينما علي مكانش واخد باله خالص ومركز مع ليلى. ومع ذلك، فضل حسين مستني يوم العيد على أمل إنهم أكيد هيشوفوا بعض ويروحوا مكانهم ويتكلموا.' }
+              ]
+            },
+            {
+              id: 'ch1-s2',
+              title: '٢. كسر العادة',
+              blocks: [
+                { t: 'p', c: 'قبل يوم العيد، دخل حسين يكلم علي عشان يظبطوا مع بعض وهيجيبوا أكل إيه وهما رايحين. بس رد علي صدمه:' },
+                { t: 'd', c: '— "لأ، أنا مش هعرف آجي معاك اليوم ده يا صاحبي."' },
+                { t: 'p', c: 'اتصدم حسين:' },
+                { t: 'd', c: '— "إزاي مش هتعرف تيجي معايا؟ إحنا بقالنا ١٥ سنة دايماً بنروح… في إيه مالك؟"' },
+                { t: 'p', c: 'معرفش علي يقوله إيه، وبدأ يعتذر:' },
+                { t: 'd', c: '— "أنا آسف والله، بس مش هنعرف."' },
+                { t: 'p', c: 'هنا فضول حسين زاد أكتر، واتخنق وبدأ يتعصب: إيه السبب اللي يخليك متجيش؟ فقرر علي يعترف:' },
+                { t: 'd', c: '— "أنا عرفت بنت وكنا بنتكلم مع بعض الفترة اللي فاتت، اسمها ليلى وساكنة عند آخر الشارع الغربي، وهنزل معاها اليوم ده أنا وعدتها. وإحنا دايماً بننزل مع بعض بقالنا ١٥ سنة، مجتش على سنة أنزل معاها."' },
+                { t: 'p', c: 'زعل حسين منه أوي واتضايق… بس متضايقش عشان مش هييجي، اتضايق عشان علي كان <strong>مخبّي عليه الفترة اللي فاتت دي كلها</strong> ومكنش بيتكلم معاه. فرد عليه:' },
+                { t: 'd', c: '— "براحتك يا صاحبي، وربنا يوفقك. وأنا هروح أقعد لوحدي في مكاننا… لو حبيت تيجي."' }
+              ]
+            },
+            {
+              id: 'ch1-s3',
+              title: '٣. السلسلة… والبطانية المختفية',
+              blocks: [
+                { t: 'p', c: 'جه يوم العيد. راح حسين قعد هناك، باصص للسما، وكل اللي في دماغه علي صاحبه.' },
+                { t: 'p', c: 'وعلى الناحية التانية، نزل علي مع <strong>ليلى</strong>. في الأول كان فرحان، قاعد بيتكلم معاها، بس في نص اليوم افتكر حسين… افتكر إزاي نساه كده فجأة وسابه يقعد لوحده في يوم مهم أوي بالنسبة لهم الاتنين، وهو عارف إن حسين مالوش صحاب غيره ولا حد يحكي له حاجة.' },
+                { t: 'p', c: 'سرح علي وهو قاعد معاها، وفجأة قام وقف وقال لليلى:' },
+                { t: 'd', c: '— "أنا آسف… بس اللي عملته ده مكنش ينفع."' },
+                { t: 'p', c: 'استغربت ليلى:' },
+                { t: 'd', c: '— "أنت عملت إيه؟"' },
+                { t: 'p', c: 'مشي علي وسابها وهو متعصب جداً.' },
+                { t: 'p', c: 'وفي نفس الوقت، حسين وهو لسه قاعد سرحان في السما، قال يقوم يغيّر المكان ويروح الجسر يتمشى شوية. راح هناك، لقى ناس متلمّة حوالين بعض وبيبصوا على النهر. في الأول قال لنفسه: <em>عادي، كده كده ده يوم مميز والنهر بالليل بيبقى منوّر.</em> بس وهو ماشي حس إن في حاجة، فقرر يرجع يشوف في إيه.' },
+                { t: 'p', c: 'قرّب، فلقى <strong>سلسلة محطوطة على الأرض</strong> والناس بتتكلم وتقول: <em>"هو إيه اللي حصل؟ إيه اللي حصل؟"</em> راح خدها، وهو من بعيد أصلاً شبّه عليها، ولما مسكها وشافها عرف إنها بتاعة <strong>علي</strong> — لأن حسين نفسه كان جايبهاله هدية!' },
+                { t: 'p', c: 'اتخض حسين وخاف أوي، فضل باصص في النهر وينادي عليه ومبقاش عارف يعمل إيه، وبدأ يسأل اللي حواليه: <em>"إيه اللي حصل؟ علي راح فين؟"</em>' },
+                { t: 'p', c: 'وفجأة افتكر إن <strong>ليلى</strong> كانت آخر واحدة معاه، وكان حاكي له عنها قبلها بيوم. جري وبدأ يدور عليها لحد ما عرف بيتها، خبط بعنف، وأول ما فتحت بدأ يزعّق فيها:' },
+                { t: 'd', c: '— "عملتي إيه في علي؟ قلتيله إيه؟ زعلتيه ليه وعملتي فيه كده؟"' },
+                { t: 'p', c: 'اتفاجئت ليلى وقالتله:' },
+                { t: 'd', c: '— "معملتش حاجة معرفش! آخر مرة كنا مع بعض سابني فجأة ومشي، وكان بيقول: أنا السبب، أنا اللي عملت كده… هو ماله؟"' },
+                { t: 'p', c: 'حكى لها:' },
+                { t: 'd', c: '— "لقيت السلسلة بتاعته مرمية على الجسر، والناس كانت متلمّة وبيقولوا إيه اللي حصل! علي لو حصله حاجة إنتِ السبب، ومش هسيبك في حالك!"' },
+                { t: 'p', c: 'قالتله وهي منفعلة:' },
+                { t: 'd', c: '— "أنا معملتلوش حاجة، أنا كنت بحبه والله! إنت أكيد اللي زعلته وخليته يعمل كده."' },
+                { t: 'p', c: 'فضل كل واحد يلوم التاني شوية، وبعدين قالتله ليلى:' },
+                { t: 'd', c: '— "الكلام ده مش هيجيب نتيجة… تعال نروح عند الجسر تاني، يمكن نلاقيه أو نلاقي أي حاجة تدلنا."' },
+                { t: 'p', c: 'راحوا هناك، فلقوا ناس بتقول: <em>"ده في واحد نط من هنا"</em>، وناس تانية بتقول: <em>"لأ مكنش واحد، دي كانت واحدة!"</em>، وكل واحد بيقول كلام شكل.' },
+                { t: 'p', c: 'وفي اللحظة اللي اتقالت فيها كلمة <em>"واحدة"</em>، <strong>وش ليلى اتخطف فجأة</strong>، بس حسين كان مرعوب على صاحبه لدرجة إنه مأخدش باله.' },
+                { t: 'p', c: 'فضلوا يبصوا حواليهم على أمل يلاقوه، مفيش أي حاجة. افتكر حسين إنه قاله إنه كده كده قاعد في المكان بتاعهم، فراح بسرعة هناك هو وليلى.' },
+                { t: 'p', c: 'وصلوا… والمكان فاضي، بس في حاجة غريبة: <strong>البطانية</strong> اللي كانوا حاطينها هناك مش موجودة!' },
+                { t: 'p', c: 'هنا بدأ حسين يخاف على علي بجد ليكون عمل في نفسه حاجة، بس ليلى طمّنته وقالتله:' },
+                { t: 'd', c: '— "طالما البطانية اتاخدت… يمكن علي هو اللي خدها، وقاعد يدور عليك."' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'ch2',
+          numberLabel: 'الشابتر الثاني',
+          shortNum: '٢',
+          title: 'تليفون نور… وسر الكوخ',
+          teaser: 'حين تكشف الليلة المظلمة أول خيوط السر… ويقود الدفء إلى الحقيقة.',
+          swatchClass: 'swatch-ch2',
+          sections: [
+            {
+              id: 'ch2-s1',
+              title: '١. الدليل اللي على الأرض',
+              blocks: [
+                { t: 'p', c: 'لما وصلوا وشافوا البطانية متاخدة، عرفوا إن ده دليل إن علي لسه عايش مماتش. بدأوا يفكروا ويبصوا حواليهم، بس عشان الجو كان ليل مكنوش شايفين كويس.' },
+                { t: 'p', c: 'وهما بيدوّروا على أي دليل يعرفوا بيه هما راحوا فين، ليلى لمحت حاجة على الأرض… <strong>لقت تليفون أختها نور!</strong>' },
+                { t: 'aside', c: '<strong>نور مين؟</strong> نور دي يا عزيزي هي أخت ليلى، بس دايماً بتبقى قاعدة في البيت من ساعة ما جم القرية ومحدش يعرف عنها حاجة.' },
+                { t: 'p', c: 'اتخضّت ليلى، وبدأت تربط كلام الناس لما قالوا: <em>"دي واحدة اللي نطّت مش واحد."</em>' },
+                { t: 'p', c: 'بص حسين لليلى لقى معاها التليفون، فسألها:' },
+                { t: 'd', c: '— "ده تليفون مين؟"' },
+                { t: 'p', c: 'بصتله وعنيها كلها دموع. اتخض حسين وقالها:' },
+                { t: 'd', c: '— "ما تنطقي! ده تليفون مين؟"' },
+                { t: 'p', c: 'مستحملتش ليلى… <strong>وأغمى عليها</strong>.' }
+              ]
+            },
+            {
+              id: 'ch2-s2',
+              title: '٢. الصياد والكوخ',
+              blocks: [
+                { t: 'p', c: 'في الوقت ده، حسين معرفش يعمل إيه. المكان بعيد شوية عن القرية، ومش هيعرف يشيل ليلى لحد هناك. بدأ يبص حواليه عشان يساعدها بأي حاجة، فلقى راجل قاعد بعيد بيصطاد. جري عليه وطلب منه المساعدة، فقاله الصياد:' },
+                { t: 'd', c: '— "هاتها عندي الكوخ بتاعي، هو قريب من هنا مش بعيد."' },
+                { t: 'p', c: 'شال حسين ليلى وخد التليفون معاه عشان يعرف لما تصحى ده بتاع مين. راحوا الكوخ وبدأوا يفوّقوا فيها، وحسين خاف أوي لحسن يكون حصلها حاجة، بس الحمد لله فاقت.' },
+                { t: 'p', c: 'أول ما فاقت قالت بلهفة:' },
+                { t: 'd', c: '— "نور… يا نور…!"' },
+                { t: 'p', c: 'بص الصياد باستغراب وقام واقف وقال:' },
+                { t: 'd', c: '— "أنا هعملها حاجة تشربها تخليها تفوق."' },
+                { t: 'p', c: 'قعد حسين جنبها وقالها:' },
+                { t: 'd', c: '— "مين نور دي؟ والتليفون ده بتاع مين؟"' },
+                { t: 'p', c: 'خافت ليلى ومكنتش عارفة تقوله إيه. حسين حس إن في حاجة وشاف إنها خايفة، فبدأ يطمّنها:' },
+                { t: 'd', c: '— "متقلقيش يا ليلى، أنا جنبك… احكيلي وأنا هساعدك."' },
+                { t: 'p', c: 'سكتت شوية وقالتله:' },
+                { t: 'd', c: '— "بس أنا مش عاوزاك تفهمني غلط…"' },
+                { t: 'd', c: '— "احكي، متقلقيش."' }
+              ]
+            },
+            {
+              id: 'ch2-s3',
+              title: '٣. الليلة اللي هربوا فيها',
+              blocks: [
+                { t: 'p', c: 'بدأت ليلى تحكي له:' },
+                { t: 'd', c: '— "نور دي أختي الصغيرة."' },
+                { t: 'p', c: 'استغرب حسين:' },
+                { t: 'd', c: '— "أختك إزاي؟ وأنا أصلاً عمري ولا شفتك ولا سمعت عنك إنتِ وأختك في القرية!"' },
+                { t: 'p', c: 'ردت ليلى:' },
+                { t: 'd', c: '— "إحنا جينا من سنة وقعدنا في بيت تيتة. كنا قاعدين في المدينة مع أمي وأبويا وعايشين حياتنا عادي… ففي يوم، بابا رجع من الشغل وقالنا فجأة: قوموا لمّوا شنطكم بسرعة، هنسيب البيت فوراً!' },
+                { t: 'dc', c: 'أنا ونور مكناش فاهمين حاجة. بدأت ماما تتخانق معاه وتقوله: نسيب بيت إيه ونمشي؟ وإنت وشك عامل كده ليه؟ فيه إيه بالظبط؟' },
+                { t: 'dc', c: 'رد عليها: مفيش وقت للكلام دلوقتي، لمّوا الحاجة بسرعة! وبدأ يزعّق جامد.' },
+                { t: 'dc', c: 'دخلت ماما بسرعة وخدتنا معاها وبدأنا نلمّ حاجتنا، وفي نص ما إحنا بنلمّها، بابا بدأ يزعّق جامد ويقول: بسرعة، مفيش وقت!' },
+                { t: 'dc', c: 'قرّبت ماما علينا وقالتلنا: في حاجة غلط أنا مش فاهماها. وقامت مدّيانا مفتاح بيت تيتة وقالتلنا: خليه معاكم عشان لو في أي حاجة حصلت روحوا هناك… القرية دي هادية وبعيدة عن المدينة، وأهلها ناس محترمة.' },
+                { t: 'dc', c: 'طلعنا جري لقينا باب الشقة مفتوح وبابا مش موجود. خدنا بعضنا ونزلنا جري، وإحنا نازلين حسّينا إن في حد نازل ورانا، فماما قالتلنا: انزلوا بسرعة، وزي ما قلتلكم!' },
+                { t: 'dc', c: 'فجأة، أول ما نزلنا، لقينا بابا مقتول على الأرض. ماما بصتلنا وقالتلنا: اجروا بسرعة من الباب اللي ورا، وأوعوا تبصوا وراكم!' },
+                { t: 'dc', c: 'فجريت أنا وأختي نور، وبدأت أسمع صوت ضرب نار… ومكنتش قادرة ساعتها لا أبص ورايا ولا أبطّل جري، وكل تفكيري كان في أختي اللي معايا. وإحنا بنجري، لقينا راجل راكب الحصان بتاعه، وقفنا وسألنا بنجري ليه كده ورايحين فين، فقلتله على القرية، فخدنا ووصلنا هناك. رحنا بيت تيتة، وفضلنا قاعدين هناك طول الفترة دي؛ مكناش بنطلع من البيت غير يا دوب أجيب أكل وشرب وأرجع، ومكنتش بخلي نور أختي تطلع من البيت عشان كنت خايفة عليها."' }
+              ]
+            },
+            {
+              id: 'ch2-s4',
+              title: '٤. الشوربة… وتحذير الصياد',
+              blocks: [
+                { t: 'p', c: 'هنا دخل الصياد عليهم وقالها بابتسامة:' },
+                { t: 'd', c: '— "عملتلك شوربة إنما إيه…"' },
+                { t: 'p', c: 'بصلها حسين، وقام خد الشوربة من الصياد وبدأ يشرّبها لها. وبدأ الصياد يتكلم معاهم ويقولهم إيه اللي حصل.' },
+                { t: 'p', c: 'حسين مكنش عارف يقوله الحقيقة ولا يكذب عليه، لأنه برضه راجل غريب وميعرفوش، فبصله وقاله:' },
+                { t: 'd', c: '— "لأ، دي أختي بس وإحنا بنتمشى داخت ووقعت فجأة."' },
+                { t: 'p', c: 'بصله الصياد وضحك، وقاله:' },
+                { t: 'd', c: '— "خد بالك… أنا كنت سامعكم وأنا جوه، بس مكنش قصدي أتصنت عليكم خالص."' },
+                { t: 'p', c: 'بصله حسين ومكنش عارف يقوله إيه، فطمّنه الصياد:' },
+                { t: 'd', c: '— "متقلقش. صحيح… أنا كنت لمحت واحد شايل حد ملفوف في بطانية كده، ولما شافني اتخض وجري!"' },
+                { t: 'p', c: 'حسين وليلى فرحوا واتفاجئوا في نفس الوقت، وقالوا بصوت واحد:' },
+                { t: 'd', c: '— "جروا راحوا فين؟!"' },
+                { t: 'p', c: 'شاورلهم الصياد وقالهم:' },
+                { t: 'd', c: '— "هم جروا الناحية دي."' },
+                { t: 'p', c: 'وشاور على <strong>حتة مهجورة</strong> من زمان جنب القرية — مكان حسين وعلي كانوا دايماً بيتكلموا عليه بس عمرهم ما راحوه.' },
+                { t: 'p', c: 'قاموا وشكروا الصياد، وهما ماشيين قالهم:' },
+                { t: 'd', c: '— "بس في حاجة أنا خدت بالي منها وهما بيجروا…"' },
+                { t: 'd', c: '— "إيه؟"' },
+                { t: 'p', c: 'رد الصياد:' },
+                { t: 'd', c: '— "كنت شايف ناس شكلهم غريب ومتجهين ناحية القرية، واللي أعرفه عن القرية دي إنها قرية هادية وكل الناس اللي فيها محترمين… وشكل الناس اللي كانوا رايحين ناحية القرية غريب ومش لايق على أهل القرية."' },
+                { t: 'p', c: 'هنا افتكرت ليلى موضوع قتل باباها، ومتعرفش إذا كانت مامتها ماتت هي كمان ولا لسه عايشة. بص لها حسين وقالها:' },
+                { t: 'd', c: '— "متخافيش، أنا معاكي وعارف إنتِ بتفكري في إيه. نلاقي علي ونور الأول، وبعدين نشوف هنعمل إيه."' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'ch3',
+          numberLabel: 'الشابتر الثالث',
+          shortNum: '٣',
+          title: 'الضفة الأخرى… واللقاء',
+          teaser: 'الوجه الآخر من الليلة ذاتها… حيث تلتقي الطرق وسط الضباب.',
+          swatchClass: 'swatch-ch3',
+          sections: [
+            {
+              id: 'ch3-s1',
+              title: '١. الوجه الآخر من نفس الليلة',
+              blocks: [
+                { t: 'p', c: 'وبعدين القصة تروح لعلي ونور…' },
+                { t: 'p', c: 'تبدأ بعلي وهو ماشي، فلقى نور بتبص حواليها كتير وبتنادي على أختها:' },
+                { t: 'd', c: '— "يا ليلى… يا ليلى!"' },
+                { t: 'p', c: 'سمع علي اسم ليلى، فبدأ يقرّب من نور. هنا خافت نور وبدأت تجري، فعلي مفكرش وبدأ يجري وراها. وهي بتجري… قامت ناطّة من على الجسر!' },
+                { t: 'p', c: 'نط علي وراها فوراً، لحقها وطلّعها من النهر، ولقاها بترتعش جامد وخايفة، فقالها:' },
+                { t: 'd', c: '— "متقلقيش، أنا مش هعملك حاجة… اهدي، بالراحة."' },
+                { t: 'p', c: 'راح جري على الحتة اللي كان بيقعد فيها مع حسين، خد البطانية ولفّ نور بيها، وبدأ يطمّنها ويقولها:' },
+                { t: 'd', c: '— "اهدي، بالراحة."' },
+                { t: 'p', c: 'وهما قاعدين، طلّعت نور التليفون بتاعها ورايحة تتصل بليلى، فقالها علي:' },
+                { t: 'd', c: '— "مفيش شبكة هنا، مش هتعرفي ترنّي عليها."' },
+                { t: 'p', c: 'وهو بيتكلم، لمح علي اتنين من بعيد على الضفة التانية من النهر. بصلهم وقلق. وأول ما شافتهم نور… <strong>قامت مصوّتة!</strong>' },
+                { t: 'p', c: 'خاف علي أكتر، وقام واخدها وجري <em>(وفي لحظة الفزع دي وقع تليفون نور منها على الأرض من غير ما يحسوا)</em>. وهو بيجري، شاف كوخ راح ناحيته، لقى الصياد ففكره معاهم، قام جري من الناحية التانية بسرعة ناحية المكان المهجور.' },
+                { t: 'p', c: 'وصل هناك ومعاه نور، ولقى حتة يقعدوا فيها — مع إن الجو هناك مكنش مريح، بس قال عقبال ما يفهم مين دي وإزاي عارفة ليلى.' },
+                { t: 'p', c: 'وهو قاعد معاها، قعد يفكر في صاحبه حسين وإزاي لما راح المكان بتاعهم ملقهوش. وبعدين شاف نور بتعيط، فقعد يهدّيها:' },
+                { t: 'd', c: '— "متخافيش، إحنا بعيد عنهم، مش هيعرفوا يلاقونا."' },
+                { t: 'p', c: 'قالتله نور وهي بتعيط:' },
+                { t: 'd', c: '— "أنا عاوزة أختي ليلى…"' },
+                { t: 'p', c: 'بصلها علي باستغراب:' },
+                { t: 'd', c: '— "أختك… ليلى؟!"' }
+              ]
+            },
+            {
+              id: 'ch3-s2',
+              title: '٢. اللقاء في المكان المهجور',
+              blocks: [
+                { t: 'p', c: 'بعد ما قالها <em>"أختك ليلى؟"</em>، سمع صوت من بعيد بيقول:' },
+                { t: 'd', c: '— "علي… يا علي… علي!"' },
+                { t: 'p', c: 'بص علي وقال: <em>"ده صوت حسين!"</em>، وقام منادي عليه:' },
+                { t: 'd', c: '— "يا حسين! أنا هنا أهو!"' },
+                { t: 'p', c: 'حسين سمع صوت علي وفرح أوي، بس ليلى كانت لسه عاوزة تطمّن على أختها.' },
+                { t: 'p', c: 'جري حسين ناحية الصوت ولقى علي. أول ما شافه، <strong>قام ضربه على وشه وبعدها قام حاضنه</strong> وقاله:' },
+                { t: 'd', c: '— "الحمد لله إنك بخير!"' },
+                { t: 'p', c: 'وليلى شافت نور متغطية بالبطانية، قامت جارية ناحيتها:' },
+                { t: 'd', c: '— "نور! الحمد لله إني لقيتك… أنا كنت ممكن أموت فيها لو كان حصلك حاجة!"' },
+                { t: 'p', c: 'وهنا بدأ علي يسأل ليلى:' },
+                { t: 'd', c: '— "هي دي أختك؟ وإزاي مقلتليش عليها قبل كده؟"' }
+              ]
+            }
+          ]
+        }
+      ];
+
+      /* ============================================================
+         3. STATE, PERSISTENCE & DOM REFERENCES
+         ============================================================ */
+      const STORAGE_KEY = 'taht_al_anqad_state_v2';
+      let state = {
+        theme: 'night',
+        fontSize: window.innerWidth <= 680 ? 18 : 20,
+        lastChapterId: null,
+        scrollByChapter: {}
+      };
+
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (raw && typeof raw === 'object') {
+          state = {
+            theme: ['night', 'sepia', 'light'].includes(raw.theme) ? raw.theme : 'night',
+            fontSize: Math.min(28, Math.max(16, Number(raw.fontSize) || state.fontSize)),
+            lastChapterId: raw.lastChapterId || null,
+            scrollByChapter: raw.scrollByChapter && typeof raw.scrollByChapter === 'object' ? raw.scrollByChapter : {}
+          };
+        }
+      } catch (e) {}
+
+      let currentView = 'cover'; // 'cover' | 'chapter-cover' | 'reader'
+      let activeChapterId = state.lastChapterId || 'ch1';
+
+      const htmlEl = document.documentElement;
+      const bodyEl = document.body;
+      const screenCover = document.getElementById('screen-cover');
+      const screenChapterCover = document.getElementById('screen-chapter-cover');
+      const screenReader = document.getElementById('screen-reader');
+
+      const btnStart = document.getElementById('btn-start');
+      const btnCoverToc = document.getElementById('btn-cover-toc');
+      const btnCoverContinue = document.getElementById('btn-cover-continue');
+
+      const chCoverArtSlot = document.getElementById('ch-cover-art-slot');
+      const chCoverNumber = document.getElementById('ch-cover-number');
+      const chCoverTitle = document.getElementById('ch-cover-title');
+      const chCoverTeaser = document.getElementById('ch-cover-teaser');
+      const btnEnterReading = document.getElementById('btn-enter-reading');
+      const btnChCoverHome = document.getElementById('btn-chcover-home');
+      const dotBtns = Array.from(document.querySelectorAll('.chapter-dot-btn'));
+
+      const headerChNum = document.getElementById('header-ch-num');
+      const headerChTitle = document.getElementById('header-ch-title');
+      const btnHeaderChapter = document.getElementById('btn-header-chapter');
+      const btnReaderHome = document.getElementById('btn-reader-home');
+      const btnReaderToc = document.getElementById('btn-reader-toc');
+      const progressFill = document.getElementById('reading-progress');
+
+      const chapterBannerSlot = document.getElementById('chapter-banner-slot');
+      const chapterProse = document.getElementById('chapter-prose');
+      const chapterFooterSlot = document.getElementById('chapter-footer-slot');
+
+      const btnSettingsToggle = document.getElementById('btn-settings-toggle');
+      const settingsPopover = document.getElementById('settings-popover');
+      const themeChoices = Array.from(document.querySelectorAll('.theme-choice'));
+      const btnFontDec = document.getElementById('btn-font-dec');
+      const btnFontInc = document.getElementById('btn-font-inc');
+      const fontSizeReadout = document.getElementById('font-size-readout');
+      const btnPopoverReopenCover = document.getElementById('btn-popover-reopen-cover');
+
+      const drawerBackdrop = document.getElementById('drawer-backdrop');
+      const chaptersDrawer = document.getElementById('chapters-drawer');
+      const drawerList = document.getElementById('drawer-list');
+      const btnDrawerClose = document.getElementById('btn-drawer-close');
+      const btnDrawerHome = document.getElementById('btn-drawer-home');
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function getChapter(id) {
+        return CHAPTERS.find(c => c.id === id) || CHAPTERS[0];
+      }
+
+      function getChapterIndex(id) {
+        return Math.max(0, CHAPTERS.findIndex(c => c.id === id));
+      }
+
+      /* ============================================================
+         4. THEME & FONT SIZE CONTROLS
+         ============================================================ */
+      function applyTheme(theme) {
+        state.theme = theme;
+        htmlEl.setAttribute('data-theme', theme);
+        themeChoices.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.themeSet === theme);
+        });
+        saveState();
+      }
+
+      function applyFontSize(size) {
+        state.fontSize = Math.min(28, Math.max(16, size));
+        htmlEl.style.setProperty('--prose-size', state.fontSize + 'px');
+        fontSizeReadout.textContent = state.fontSize + 'px';
+        saveState();
+      }
+
+      /* ============================================================
+         5. VIEW NAVIGATION (Main Cover <-> Chapter Cover <-> Reader)
+         ============================================================ */
+      function showMainCover() {
+        closeDrawer();
+        closeSettings();
+        currentView = 'cover';
+        screenChapterCover.classList.remove('is-active');
+        screenReader.classList.remove('is-active');
+        setTimeout(() => {
+          if (currentView !== 'reader') screenReader.hidden = true;
+        }, 420);
+        screenCover.classList.add('is-active');
+
+        if (state.lastChapterId) {
+          btnCoverContinue.hidden = false;
+        }
+      }
+
+      /** Always displays the standalone full-screen illustrated interlude page for a chapter */
+      function openChapterCover(chId) {
+        closeDrawer();
+        closeSettings();
+        const ch = getChapter(chId);
+        activeChapterId = ch.id;
+        state.lastChapterId = ch.id;
+        saveState();
+
+        currentView = 'chapter-cover';
+        bodyEl.setAttribute('data-chapter', ch.id);
+
+        chCoverArtSlot.innerHTML = CHAPTER_ART[ch.id];
+        chCoverNumber.textContent = ch.numberLabel;
+        chCoverTitle.textContent = ch.title;
+        chCoverTeaser.textContent = ch.teaser;
+
+        dotBtns.forEach(d => d.classList.toggle('active', d.dataset.dotCh === ch.id));
+
+        screenCover.classList.remove('is-active');
+        screenReader.classList.remove('is-active');
+        setTimeout(() => {
+          if (currentView !== 'reader') screenReader.hidden = true;
+        }, 420);
+        screenChapterCover.classList.add('is-active');
+        renderDrawer();
+      }
+
+      /** Renders the chapter prose and opens the reading view */
+      function enterChapterReading(chId, scrollToSectionId) {
+        closeDrawer();
+        closeSettings();
+        const ch = getChapter(chId);
+        const idx = getChapterIndex(ch.id);
+        activeChapterId = ch.id;
+        state.lastChapterId = ch.id;
+        saveState();
+
+        bodyEl.setAttribute('data-chapter', ch.id);
+
+        // Update Sticky Top Header (always clearly shows active chapter)
+        headerChNum.textContent = ch.numberLabel;
+        headerChTitle.textContent = ch.title;
+
+        // Top atmospheric banner card
+        chapterBannerSlot.innerHTML = `
+          <div class="chapter-banner">
+            <span class="banner-eyebrow">${ch.numberLabel}</span>
+            <h1 class="banner-title">${ch.title}</h1>
+            <div class="ornament" aria-hidden="true"><span class="ornament-diamond"></span></div>
+            <p class="banner-teaser">${ch.teaser}</p>
+            <button type="button" id="btn-banner-reopen" class="banner-reopen-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <path d="M21 15l-5-5L5 21"></path>
+              </svg>
+              <span>عرض صورة الشابتر كاملة</span>
+            </button>
+          </div>
+        `;
+        document.getElementById('btn-banner-reopen').addEventListener('click', () => openChapterCover(ch.id));
+
+        // Build chapter sections & paragraphs
+        chapterProse.innerHTML = ch.sections.map((sec, sIdx) => {
+          const divider = sIdx > 0
+            ? `<div class="scene-divider" aria-hidden="true"><span></span></div>`
+            : '';
+          const blocksHtml = sec.blocks.map(b => {
+            if (b.t === 'd') return `<p class="dialogue">${b.c}</p>`;
+            if (b.t === 'dc') return `<p class="dialogue-cont">${b.c}</p>`;
+            if (b.t === 'aside') return `<blockquote class="aside-note">${b.c}</blockquote>`;
+            return `<p>${b.c}</p>`;
+          }).join('');
+          return `
+            ${divider}
+            <section id="${sec.id}" class="scene-section">
+              <h2 class="scene-title">${sec.title}</h2>
+              ${blocksHtml}
+            </section>
+          `;
+        }).join('');
+
+        // Build end-of-chapter footer navigation
+        const prevCh = idx > 0 ? CHAPTERS[idx - 1] : null;
+        const nextCh = idx < CHAPTERS.length - 1 ? CHAPTERS[idx + 1] : null;
+        let footerHtml = '';
+
+        if (!nextCh) {
+          footerHtml += `
+            <div class="ending-box">
+              <div class="ornament" aria-hidden="true"><span class="ornament-diamond"></span></div>
+              <h3>يتبع في الشابتر الرابع…</h3>
+              <p>وقفنا هنا عند سؤال علي… والرحلة لسه ما خلصتش.</p>
+            </div>
+          `;
+        }
+
+        footerHtml += `<div class="chapter-nav-row">`;
+        if (prevCh) {
+          footerHtml += `
+            <button type="button" class="nav-card-btn" data-nav-ch="${prevCh.id}">
+              <span class="nav-meta">→ ${prevCh.numberLabel}</span>
+              <span class="nav-label">${prevCh.title}</span>
+            </button>
+          `;
+        }
+        if (nextCh) {
+          footerHtml += `
+            <button type="button" class="nav-card-btn primary" data-nav-ch="${nextCh.id}">
+              <span class="nav-meta">الانتقال إلى ${nextCh.numberLabel} ←</span>
+              <span class="nav-label">${nextCh.title}</span>
+            </button>
+          `;
+        } else {
+          footerHtml += `
+            <button type="button" class="nav-card-btn primary" id="btn-ending-home">
+              <span class="nav-meta">العودة إلى</span>
+              <span class="nav-label">الغلاف الرئيسي</span>
+            </button>
+          `;
+        }
+        footerHtml += `</div>`;
+        chapterFooterSlot.innerHTML = footerHtml;
+
+        chapterFooterSlot.querySelectorAll('[data-nav-ch]').forEach(btn => {
+          btn.addEventListener('click', () => openChapterCover(btn.dataset.navCh));
+        });
+        const endingHome = document.getElementById('btn-ending-home');
+        if (endingHome) endingHome.addEventListener('click', showMainCover);
+
+        // Transition into reader
+        currentView = 'reader';
+        screenCover.classList.remove('is-active');
+        screenChapterCover.classList.remove('is-active');
+        screenReader.hidden = false;
+
+        requestAnimationFrame(() => {
+          screenReader.classList.add('is-active');
+          if (scrollToSectionId) {
+            const target = document.getElementById(scrollToSectionId);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          }
+          updateProgressBar();
+        });
+
+        renderDrawer();
+      }
+
+      /* ============================================================
+         6. DRAWER & SETTINGS POPOVER
+         ============================================================ */
+      function renderDrawer() {
+        drawerList.innerHTML = CHAPTERS.map(ch => {
+          const isCurrent = ch.id === activeChapterId;
+          const scenesHtml = ch.sections.map(sec => `
+            <button type="button" class="drawer-scene-btn" data-jump-ch="${ch.id}" data-jump-sec="${sec.id}">
+              ${sec.title}
+            </button>
+          `).join('');
+          return `
+            <div class="drawer-ch-card ${isCurrent ? 'active' : ''}">
+              <button type="button" class="drawer-ch-btn" data-open-ch="${ch.id}">
+                <span class="drawer-ch-swatch ${ch.swatchClass}">${ch.shortNum}</span>
+                <span class="drawer-ch-info">
+                  <span class="drawer-ch-num">${ch.numberLabel}</span>
+                  <span class="drawer-ch-name">${ch.title}</span>
+                </span>
+              </button>
+              <div class="drawer-scenes-list">${scenesHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        drawerList.querySelectorAll('[data-open-ch]').forEach(btn => {
+          btn.addEventListener('click', () => openChapterCover(btn.dataset.openCh));
+        });
+        drawerList.querySelectorAll('[data-jump-sec]').forEach(btn => {
+          btn.addEventListener('click', () => enterChapterReading(btn.dataset.jumpCh, btn.dataset.jumpSec));
+        });
+      }
+
+      function openDrawer() {
+        closeSettings();
+        renderDrawer();
+        drawerBackdrop.classList.add('open');
+        chaptersDrawer.classList.add('open');
+      }
+
+      function closeDrawer() {
+        drawerBackdrop.classList.remove('open');
+        chaptersDrawer.classList.remove('open');
+      }
+
+      function toggleSettings() {
+        settingsPopover.classList.toggle('open');
+      }
+
+      function closeSettings() {
+        settingsPopover.classList.remove('open');
+      }
+
+      /* ============================================================
+         7. READING PROGRESS & SCROLL PERSISTENCE
+         ============================================================ */
+      function updateProgressBar() {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = scrollable > 0 ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100)) : 0;
+        progressFill.style.width = pct + '%';
+      }
+
+      let scrollSaveTimer = null;
+      window.addEventListener('scroll', () => {
+        if (currentView !== 'reader') return;
+        updateProgressBar();
+        clearTimeout(scrollSaveTimer);
+        scrollSaveTimer = setTimeout(() => {
+          state.scrollByChapter[activeChapterId] = Math.round(window.scrollY);
+          saveState();
+        }, 350);
+      }, { passive: true });
+
+      /* ============================================================
+         8. EVENT LISTENERS & BOOT
+         ============================================================ */
+      btnStart.addEventListener('click', () => openChapterCover('ch1'));
+      btnCoverToc.addEventListener('click', openDrawer);
+      btnCoverContinue.addEventListener('click', () => {
+        const targetCh = state.lastChapterId || 'ch1';
+        enterChapterReading(targetCh, null);
+        const savedY = Number(state.scrollByChapter[targetCh] || 0);
+        if (savedY > 120) {
+          setTimeout(() => window.scrollTo({ top: savedY, behavior: 'smooth' }), 260);
+        }
+      });
+
+      btnEnterReading.addEventListener('click', () => enterChapterReading(activeChapterId, null));
+      btnChCoverHome.addEventListener('click', showMainCover);
+      dotBtns.forEach(d => d.addEventListener('click', () => openChapterCover(d.dataset.dotCh)));
+
+      btnHeaderChapter.addEventListener('click', () => openChapterCover(activeChapterId));
+      btnReaderHome.addEventListener('click', showMainCover);
+      btnReaderToc.addEventListener('click', openDrawer);
+
+      btnSettingsToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleSettings();
+      });
+      settingsPopover.addEventListener('click', (e) => e.stopPropagation());
+      document.addEventListener('click', closeSettings);
+
+      themeChoices.forEach(btn => {
+        btn.addEventListener('click', () => applyTheme(btn.dataset.themeSet));
+      });
+      btnFontDec.addEventListener('click', () => applyFontSize(state.fontSize - 1));
+      btnFontInc.addEventListener('click', () => applyFontSize(state.fontSize + 1));
+      btnPopoverReopenCover.addEventListener('click', () => openChapterCover(activeChapterId));
+
+      btnDrawerClose.addEventListener('click', closeDrawer);
+      drawerBackdrop.addEventListener('click', closeDrawer);
+      btnDrawerHome.addEventListener('click', showMainCover);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDrawer();
+          closeSettings();
+        } else if ((e.key === 'Enter' || e.key === ' ') && currentView === 'chapter-cover' && !chaptersDrawer.classList.contains('open')) {
+          e.preventDefault();
+          enterChapterReading(activeChapterId, null);
+        } else if (e.key === 'Enter' && currentView === 'cover' && !chaptersDrawer.classList.contains('open')) {
+          openChapterCover('ch1');
+        }
+      });
+
+      // Initialize saved preferences
+      applyTheme(state.theme);
+      applyFontSize(state.fontSize);
+      renderDrawer();
+      if (state.lastChapterId) {
+        btnCoverContinue.hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>
