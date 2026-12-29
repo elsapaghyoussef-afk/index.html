@@ -102,6 +102,18 @@
       --ch-accent-border: rgba(216, 178, 124, 0.36);
       --ch-banner-bg: linear-gradient(135deg, #17162a 0%, #262542 52%, #3a3758 100%);
     }
+    [data-chapter="ch4"] {
+      --ch-accent: #e09161;
+      --ch-accent-soft: rgba(224, 145, 97, 0.14);
+      --ch-accent-border: rgba(224, 145, 97, 0.36);
+      --ch-banner-bg: linear-gradient(135deg, #101624 0%, #232037 54%, #3c2c3d 100%);
+    }
+    [data-chapter="ch5"] {
+      --ch-accent: #e4b66c;
+      --ch-accent-soft: rgba(228, 182, 108, 0.14);
+      --ch-accent-border: rgba(228, 182, 108, 0.38);
+      --ch-banner-bg: linear-gradient(135deg, #191112 0%, #2c1d1a 52%, #432d23 100%);
+    }
 
     /* ============================================================
        2. BASE RESET & SCROLLBAR
@@ -178,6 +190,23 @@
     @keyframes fadeUpIn {
       from { opacity: 0; transform: translateY(20px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes heartSpring {
+      0% { transform: scale(1); }
+      28% { transform: scale(1.34); }
+      56% { transform: scale(0.92); }
+      80% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    @keyframes heartFloatUp {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.6) rotate(var(--rot, 0deg));
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% - var(--dy, 95px))) scale(1.25) rotate(var(--rot-end, 15deg));
+      }
     }
 
     .anim-mist-1 { animation: mistDriftSlow 18s ease-in-out infinite; }
@@ -988,6 +1017,186 @@
     }
 
     /* ============================================================
+       8B. INTERACTIVE HEART / LIKE FEATURE
+       ============================================================ */
+    :root {
+      --heart-color: #e14b62;
+      --heart-glow: rgba(225, 75, 98, 0.35);
+      --heart-soft: rgba(225, 75, 98, 0.12);
+    }
+
+    .icon-pill-btn.heart-btn-header {
+      padding: 0.44rem 0.62rem;
+    }
+    .icon-pill-btn.heart-btn-header svg {
+      transition: transform 0.25s ease, fill 0.25s ease, stroke 0.25s ease;
+    }
+    .icon-pill-btn.heart-btn-header.is-liked {
+      border-color: rgba(225, 75, 98, 0.45);
+      background: var(--heart-soft);
+      color: var(--heart-color);
+    }
+    .icon-pill-btn.heart-btn-header.is-liked svg {
+      fill: var(--heart-color);
+      stroke: var(--heart-color);
+      animation: heartSpring 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Subtle reminder row at end of Chapter 1 & 2 */
+    .heart-subtle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      margin: 0 auto 1.6rem;
+      padding: 0.72rem 1.25rem;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      width: fit-content;
+      max-width: 100%;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      transition: border-color 0.28s ease, background-color 0.28s ease;
+    }
+    .heart-subtle-bar.is-liked {
+      border-color: rgba(225, 75, 98, 0.38);
+      background: var(--heart-soft);
+      color: var(--text-primary);
+    }
+    .heart-mini-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 0;
+      padding: 0.2rem;
+      color: var(--heart-color);
+      position: relative;
+    }
+    .heart-mini-trigger svg {
+      width: 22px;
+      height: 22px;
+      transition: transform 0.25s ease, fill 0.25s ease;
+    }
+    .heart-mini-trigger:hover svg {
+      transform: scale(1.16);
+    }
+    .heart-subtle-bar.is-liked .heart-mini-trigger svg {
+      fill: var(--heart-color);
+      animation: heartSpring 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Prominent Heart Card at End of Chapter 3 */
+    .heart-card {
+      position: relative;
+      text-align: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: 2.3rem 1.5rem 2.1rem;
+      margin-bottom: 1.8rem;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      transition: border-color 0.35s ease, background-color 0.35s ease;
+    }
+    .heart-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, var(--heart-soft), transparent 68%);
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      pointer-events: none;
+    }
+    .heart-card.is-liked {
+      border-color: rgba(225, 75, 98, 0.4);
+    }
+    .heart-card.is-liked::before {
+      opacity: 1;
+    }
+    .heart-card-prompt {
+      position: relative;
+      font-family: var(--font-prose);
+      font-size: clamp(1.38rem, 3.6vw, 1.72rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0 0 1.25rem;
+      line-height: 1.5;
+    }
+    .heart-big-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .heart-big-btn {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(225, 75, 98, 0.38);
+      background: var(--bg-page);
+      color: var(--heart-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+      transition: transform 0.25s ease, border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+      z-index: 2;
+    }
+    .heart-big-btn:hover {
+      transform: scale(1.07);
+      border-color: var(--heart-color);
+      box-shadow: 0 0 24px var(--heart-glow);
+    }
+    .heart-big-btn:active {
+      transform: scale(0.95);
+    }
+    .heart-big-btn svg {
+      width: 38px;
+      height: 38px;
+      fill: transparent;
+      stroke: currentColor;
+      stroke-width: 1.85;
+      transition: fill 0.28s ease, stroke 0.28s ease;
+    }
+    .heart-card.is-liked .heart-big-btn {
+      background: var(--heart-soft);
+      border-color: var(--heart-color);
+      box-shadow: 0 0 32px var(--heart-glow);
+    }
+    .heart-card.is-liked .heart-big-btn svg {
+      fill: var(--heart-color);
+      stroke: var(--heart-color);
+      animation: heartSpring 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .heart-card-msg {
+      position: relative;
+      font-family: var(--font-ui);
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin: 1.15rem 0 0;
+      min-height: 1.5em;
+      transition: color 0.3s ease;
+    }
+    .heart-card.is-liked .heart-card-msg {
+      color: var(--heart-color);
+    }
+
+    /* Floating burst particles */
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 99;
+      font-size: 16px;
+      line-height: 1;
+      color: var(--heart-color);
+      animation: heartFloatUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* ============================================================
        9. SLIDE-OUT CHAPTERS & SCENES DRAWER (RTL Right)
        ============================================================ */
     #drawer-backdrop {
@@ -1099,6 +1308,8 @@
     .swatch-ch1 { background: linear-gradient(135deg, #0b1629, #253d60); }
     .swatch-ch2 { background: linear-gradient(135deg, #0d1d22, #23494f); }
     .swatch-ch3 { background: linear-gradient(135deg, #17162a, #413e63); }
+    .swatch-ch4 { background: linear-gradient(135deg, #121826, #3d2c3e); }
+    .swatch-ch5 { background: linear-gradient(135deg, #1a1112, #4b3225); }
 
     .drawer-ch-info {
       flex: 1;
@@ -1338,7 +1549,7 @@
         <span class="ornament-diamond"></span>
       </div>
       <h1 class="cover-title">رواية تحت الأنقاض</h1>
-      <p class="cover-subtitle">ثلاثة فصول متصلة</p>
+      <p class="cover-subtitle">خمسة فصول متصلة</p>
       <div class="ornament" style="margin-top: 1.25rem;" aria-hidden="true">
         <span class="ornament-diamond"></span>
       </div>
@@ -1403,6 +1614,8 @@
         <button class="chapter-dot-btn" type="button" data-dot-ch="ch1" aria-label="الشابتر الأول"></button>
         <button class="chapter-dot-btn" type="button" data-dot-ch="ch2" aria-label="الشابتر الثاني"></button>
         <button class="chapter-dot-btn" type="button" data-dot-ch="ch3" aria-label="الشابتر الثالث"></button>
+        <button class="chapter-dot-btn" type="button" data-dot-ch="ch4" aria-label="الشابتر الرابع"></button>
+        <button class="chapter-dot-btn" type="button" data-dot-ch="ch5" aria-label="الشابتر الخامس"></button>
       </div>
     </div>
   </section>
@@ -1446,6 +1659,12 @@
 
         <!-- Left (RTL End): Reading Settings Popover Trigger -->
         <div class="header-actions">
+          <button id="btn-header-heart" class="icon-pill-btn heart-btn-header" type="button" title="لو حبيتيها دوسي على القلب" aria-label="أعجبتني الرواية" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+
           <button id="btn-settings-toggle" class="icon-pill-btn" type="button" title="إعدادات القراءة" aria-label="إعدادات القراءة">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"></circle>
@@ -1505,7 +1724,7 @@
     <div class="drawer-header">
       <div>
         <h2>فهرس الشباتر</h2>
-        <p>رواية تحت الأنقاض — ٣ شباتر</p>
+        <p>رواية تحت الأنقاض — ٥ شباتر</p>
       </div>
       <button id="btn-drawer-close" class="icon-pill-btn" type="button" aria-label="إغلاق الفهرس">✕</button>
     </div>
@@ -1757,11 +1976,200 @@
             <path d="M0 900 L0 790 Q280 765 560 855 L640 900 Z" fill="#0b0a16"/>
             <path d="M1440 900 L1440 770 Q1180 760 920 845 L820 900 Z" fill="#0b0a16"/>
           </svg>
+        `,
+        ch4: `
+          <svg class="scene-svg-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="c4-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#070b14"/>
+                <stop offset="48%" stop-color="#171b2f"/>
+                <stop offset="82%" stop-color="#2e2438"/>
+                <stop offset="100%" stop-color="#4b323d"/>
+              </linearGradient>
+              <linearGradient id="c4-valley" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#171f30"/>
+                <stop offset="100%" stop-color="#060910"/>
+              </linearGradient>
+              <radialGradient id="c4-amber" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffdcb0" stop-opacity="0.95"/>
+                <stop offset="40%" stop-color="#e09161" stop-opacity="0.4"/>
+                <stop offset="100%" stop-color="#e09161" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="c4-moon-g" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#e8e1f5" stop-opacity="0.34"/>
+                <stop offset="55%" stop-color="#8b83a8" stop-opacity="0.1"/>
+                <stop offset="100%" stop-color="#8b83a8" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="c4-mist" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#b6a8c7" stop-opacity="0"/>
+                <stop offset="50%" stop-color="#d2bfd4" stop-opacity="0.16"/>
+                <stop offset="100%" stop-color="#b6a8c7" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect width="1440" height="900" fill="url(#c4-sky)"/>
+            <!-- Twinkling Stars -->
+            <g fill="#f2edf7">
+              <circle class="anim-star-1" cx="155" cy="110" r="1.5"/>
+              <circle class="anim-star-2" cx="380" cy="72" r="1.3"/>
+              <circle class="anim-star-1" cx="615" cy="128" r="1.4"/>
+              <circle class="anim-star-2" cx="845" cy="68" r="1.6"/>
+              <circle class="anim-star-1" cx="1095" cy="118" r="1.3"/>
+              <circle class="anim-star-2" cx="1310" cy="84" r="1.5"/>
+            </g>
+            <!-- Soft High Moon -->
+            <circle cx="290" cy="175" r="130" fill="url(#c4-moon-g)"/>
+            <g transform="translate(290,175)">
+              <circle r="31" fill="#efe9f5"/>
+              <circle cx="12" cy="-8" r="27" fill="#121728"/>
+            </g>
+            <!-- Distant Mountain Ranges -->
+            <path d="M0 570 L210 420 L420 515 L690 365 L960 510 L1185 385 L1440 495 L1440 900 L0 900 Z" fill="#181b2e"/>
+            <!-- Mid Ridge & Valley Fog -->
+            <path d="M0 645 Q280 555 590 615 Q890 675 1180 515 L1440 455 L1440 900 L0 900 Z" fill="url(#c4-valley)"/>
+            <!-- Distant Winding River Far Below in the Valley -->
+            <path d="M0 785 Q240 735 470 765 T920 795 L920 825 Q670 845 430 795 Q210 765 0 825 Z" fill="#23314d" opacity="0.55"/>
+            <g class="anim-shimmer">
+              <ellipse cx="260" cy="775" rx="34" ry="5" fill="url(#c4-amber)" opacity="0.55"/>
+              <ellipse cx="520" cy="788" rx="28" ry="4" fill="url(#c4-amber)" opacity="0.45"/>
+            </g>
+            <!-- Faint Warning Lights Below at the Edge of the Village -->
+            <g class="anim-lamp">
+              <circle cx="180" cy="692" r="24" fill="url(#c4-amber)" opacity="0.5"/>
+              <circle cx="180" cy="692" r="2.6" fill="#ffd9a0"/>
+              <circle cx="215" cy="700" r="18" fill="url(#c4-amber)" opacity="0.42"/>
+              <circle cx="215" cy="700" r="2.2" fill="#ffd9a0"/>
+            </g>
+            <!-- Steep Right Cliff Holding the Quiet House -->
+            <path d="M840 900 L935 615 L1065 555 L1440 500 L1440 900 Z" fill="#0d0f18"/>
+            <!-- Quiet House Perched High on the Ridge -->
+            <g transform="translate(1085,432)">
+              <rect x="0" y="48" width="165" height="84" rx="2" fill="#090a12"/>
+              <polygon points="-22,52 82,-6 186,52" fill="#05060c"/>
+              <!-- Glowing Curtained Window with Subtle Shadow -->
+              <circle class="anim-lamp" cx="82" cy="88" r="78" fill="url(#c4-amber)" opacity="0.62"/>
+              <rect x="60" y="70" width="44" height="36" rx="3" fill="#f0b77c"/>
+              <path d="M75 106 Q78 86 85 83 Q92 86 95 106 Z" fill="#2c1d18" opacity="0.55"/>
+              <line x1="82" y1="70" x2="82" y2="106" stroke="#181214" stroke-width="2.5"/>
+              <!-- Subtle Door -->
+              <rect x="122" y="84" width="24" height="48" fill="#121118"/>
+              <!-- Small Tied Horse Silhouette Next to House -->
+              <g transform="translate(-48,88)" fill="#07080f">
+                <ellipse cx="26" cy="24" rx="20" ry="11"/>
+                <path d="M12 20 Q4 6 2 2 L10 0 Q14 8 18 18 Z"/>
+                <rect x="12" y="30" width="3.5" height="17"/>
+                <rect x="19" y="30" width="3.5" height="17"/>
+                <rect x="33" y="30" width="3.5" height="17"/>
+                <rect x="40" y="30" width="3.5" height="17"/>
+                <path d="M44 20 Q54 24 52 36" fill="none" stroke="#07080f" stroke-width="3" stroke-linecap="round"/>
+              </g>
+            </g>
+            <!-- Floating Signal Fireflies Rising Toward the Ridge -->
+            <g class="anim-lantern-1"><circle cx="620" cy="540" r="14" fill="url(#c4-amber)" opacity="0.72"/><circle cx="620" cy="540" r="2" fill="#ffe7c2"/></g>
+            <g class="anim-lantern-2"><circle cx="790" cy="465" r="12" fill="url(#c4-amber)" opacity="0.6"/><circle cx="790" cy="465" r="1.8" fill="#ffe7c2"/></g>
+            <!-- Mist Bands -->
+            <ellipse class="anim-mist-1" cx="440" cy="645" rx="460" ry="36" fill="url(#c4-mist)"/>
+            <ellipse class="anim-mist-2" cx="980" cy="675" rx="440" ry="34" fill="url(#c4-mist)"/>
+            <!-- Dark Foreground Ridge -->
+            <path d="M0 900 L0 795 Q240 835 510 880 L590 900 Z" fill="#05060b"/>
+          </svg>
+        `,
+        ch5: `
+          <svg class="scene-svg-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="c5-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0d090a"/>
+                <stop offset="52%" stop-color="#221616"/>
+                <stop offset="100%" stop-color="#3c2820"/>
+              </linearGradient>
+              <linearGradient id="c5-ground" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#191210"/>
+                <stop offset="100%" stop-color="#090606"/>
+              </linearGradient>
+              <radialGradient id="c5-hearth" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffe8b8" stop-opacity="0.95"/>
+                <stop offset="38%" stop-color="#e4b66c" stop-opacity="0.42"/>
+                <stop offset="100%" stop-color="#e4b66c" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="c5-door-spill" cx="50%" cy="0%" r="85%">
+                <stop offset="0%" stop-color="#f2c47d" stop-opacity="0.34"/>
+                <stop offset="100%" stop-color="#f2c47d" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="c5-mist" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#c9b49f" stop-opacity="0"/>
+                <stop offset="50%" stop-color="#d8c3ad" stop-opacity="0.16"/>
+                <stop offset="100%" stop-color="#c9b49f" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect width="1440" height="630" fill="url(#c5-sky)"/>
+            <!-- Calm Night Stars -->
+            <g fill="#f5ede0">
+              <circle class="anim-star-1" cx="210" cy="105" r="1.4"/>
+              <circle class="anim-star-2" cx="465" cy="78" r="1.2"/>
+              <circle class="anim-star-1" cx="730" cy="115" r="1.5"/>
+              <circle class="anim-star-2" cx="990" cy="82" r="1.3"/>
+              <circle class="anim-star-1" cx="1225" cy="130" r="1.4"/>
+            </g>
+            <!-- Soft Distant Mountain Backdrop -->
+            <path d="M0 590 Q320 455 720 535 T1440 480 L1440 635 L0 635 Z" fill="#140e0e"/>
+            <!-- Ground Slope -->
+            <rect y="620" width="1440" height="280" fill="url(#c5-ground)"/>
+            <!-- Soft Pine Trees Flanking Both Sides -->
+            <g fill="#0c0808">
+              <polygon points="80,645 145,425 210,645"/>
+              <polygon points="155,650 232,375 308,650"/>
+              <polygon points="245,655 310,455 375,655"/>
+              <polygon points="1090,655 1165,435 1240,655"/>
+              <polygon points="1180,650 1265,380 1350,650"/>
+              <polygon points="1285,645 1355,455 1425,645"/>
+            </g>
+            <!-- Mountain Cabin Centerpiece -->
+            <g transform="translate(555,415)">
+              <!-- Soft Chimney Smoke -->
+              <ellipse class="anim-mist-1" cx="295" cy="-35" rx="28" ry="18" fill="url(#c5-mist)" opacity="0.55"/>
+              <ellipse class="anim-mist-2" cx="318" cy="-72" rx="38" ry="20" fill="url(#c5-mist)" opacity="0.4"/>
+              <rect x="275" y="18" width="32" height="58" fill="#0a0707"/>
+              <!-- Cabin Walls & Roof -->
+              <rect x="0" y="96" width="360" height="145" rx="3" fill="#0c0808"/>
+              <polygon points="-44,104 180,-8 404,104" fill="#070505"/>
+              <!-- Porch Beam -->
+              <rect x="-20" y="232" width="400" height="12" fill="#090606"/>
+              <!-- Warm Window Glow -->
+              <circle class="anim-lamp" cx="122" cy="162" r="115" fill="url(#c5-hearth)" opacity="0.62"/>
+              <rect x="82" y="132" width="80" height="60" rx="4" fill="#f2c47d"/>
+              <line x1="122" y1="132" x2="122" y2="192" stroke="#1b1210" stroke-width="3.5"/>
+              <line x1="82" y1="162" x2="162" y2="162" stroke="#1b1210" stroke-width="3.5"/>
+              <!-- Slightly Ajar Wooden Door Casting Warm Light -->
+              <rect x="235" y="136" width="54" height="100" fill="#18100d"/>
+              <rect x="235" y="136" width="7" height="100" fill="#f5cc88" opacity="0.82"/>
+              <!-- Hanging Porch Lantern -->
+              <circle class="anim-lamp" cx="212" cy="134" r="32" fill="url(#c5-hearth)" opacity="0.8"/>
+              <circle cx="212" cy="134" r="3.8" fill="#fff3d2"/>
+              <!-- Warm Light Spill onto the Ground Path -->
+              <polygon points="82,244 162,244 210,360 35,360" fill="url(#c5-door-spill)" opacity="0.5"/>
+            </g>
+            <!-- Hitching Post & Graceful Horse Silhouette -->
+            <g transform="translate(360,555)">
+              <rect x="135" y="55" width="7" height="72" fill="#090606"/>
+              <line x1="138" y1="74" x2="96" y2="48" stroke="#1c1412" stroke-width="2" opacity="0.85"/>
+              <g fill="#080505">
+                <ellipse cx="48" cy="54" rx="40" ry="20"/>
+                <path d="M74 44 Q88 18 104 12 Q108 6 112 2 L114 14 L126 24 L120 34 Q108 32 98 30 Q90 48 76 62 Z"/>
+                <rect x="20" y="64" width="6.5" height="58" rx="2"/>
+                <rect x="33" y="66" width="6.5" height="56" rx="2"/>
+                <rect x="64" y="64" width="6.5" height="58" rx="2"/>
+                <rect x="76" y="66" width="6.5" height="56" rx="2"/>
+                <path d="M12 48 Q-6 58 -2 88" fill="none" stroke="#080505" stroke-width="6" stroke-linecap="round"/>
+              </g>
+            </g>
+            <!-- Drifting Ground Mist -->
+            <ellipse class="anim-mist-1" cx="460" cy="675" rx="460" ry="34" fill="url(#c5-mist)"/>
+            <ellipse class="anim-mist-2" cx="1010" cy="690" rx="460" ry="32" fill="url(#c5-mist)"/>
+          </svg>
         `
       };
 
       /* ============================================================
-         2. COMPLETE VERBATIM NOVEL DATA (All 3 Chapters)
+         2. COMPLETE VERBATIM NOVEL DATA (All 5 Chapters)
          ============================================================ */
       const CHAPTERS = [
         {
@@ -1975,6 +2383,162 @@
               ]
             }
           ]
+        },
+        {
+          id: 'ch4',
+          numberLabel: 'الشابتر الرابع',
+          shortNum: '٤',
+          title: 'الرسالة… وبيت الجبل',
+          teaser: 'تحذير يصل من العتمة… ورحلة هروب تقودهم إلى بيت يعلو النهر.',
+          swatchClass: 'swatch-ch4',
+          sections: [
+            {
+              id: 'ch4-s1',
+              title: '١. رسالة من رقم غريب',
+              blocks: [
+                { t: 'p', c: 'ردت <strong>ليلى</strong> على <strong>علي</strong> وصوتها مكسور:' },
+                { t: 'd', c: '— "مكنتش عارفة أقولك إيه… وكنت خايفة عليها جداً، وبرضه مكنتش عاوزة أدخّلك في المشاكل بتاعتي."' },
+                { t: 'p', c: 'وفجأة — ومع إن المكان المهجور أعلى شوية وأقرب للقرية من تحت عند النهر، فالشبكة رجعت تشتغل — نوّر <strong>تليفون نور</strong> اللي كان في جيب <strong>حسين</strong> بوصول رسالة من رقم غريب. فتح حسين التليفون بسرعة، فلقى مكتوب فيها:' },
+                { t: 'aside', c: '<strong>«اهربوا بسرعة من المكان… عرفوا يوصلولكم.»</strong>' },
+                { t: 'p', c: 'بص حسين لليلى بقلق وقالها:' },
+                { t: 'd', c: '— "هم دول اللي كنتي هربانة منهم؟"' },
+                { t: 'p', c: 'اتخضّت ليلى وقالت:' },
+                { t: 'd', c: '— "هم وصلوا لينا إزاي؟ وإيه الرقم ده بتاع مين؟"' },
+                { t: 'p', c: 'كان علي واقف وسطهم مش فاهم أي حاجة، فقال بقلق وعصبية:' },
+                { t: 'd', c: '— "هربانة من مين؟ فيه إيه ما حد يفهمني!"' },
+                { t: 'p', c: 'قاله حسين:' },
+                { t: 'd', c: '— "أنا هفهمك، بس لازم نتصرف دلوقتي."' },
+                { t: 'p', c: 'طلع حسين يبص برّه يشوف إذا كان في حد لسه قريب ولا لأ، وبعدين رجع تاني بسرعة. أول ما دخل، سألهم علي تاني:' },
+                { t: 'd', c: '— "فيه إيه ما تحكوا! أنا مش فاهم حاجة."' },
+                { t: 'p', c: 'قالتله ليلى:' },
+                { t: 'd', c: '— "أنا هحكيلك."' },
+                { t: 'p', c: 'قعدت تتكلم معاه وحكتله على كل حاجة حصلت من ساعة المدينة لحد القرية. سكت علي لحظة وبعدين سألها بعتاب:' },
+                { t: 'd', c: '— "إنتِ ليه مقلتليش الموضوع ده من بدري؟"' },
+                { t: 'p', c: 'قالتله:' },
+                { t: 'd', c: '— "مكنتش عارفة أقولك إيه، ومكنتش عاوزة أدخّلك في مشاكلي."' },
+                { t: 'p', c: 'رد عليها علي بثقة وطمّنها:' },
+                { t: 'd', c: '— "مشاكلك هي مشاكلي… ومحدش هيعرف يقرّب منك، متخافيش."' },
+                { t: 'p', c: 'قرّب حسين من علي وقاله:' },
+                { t: 'd', c: '— "لازم نعرف مين الاتنين دول، ولازم ننهي الموضوع ده."' },
+                { t: 'p', c: 'قال علي:' },
+                { t: 'd', c: '— "إحنا هناخد نور وليلى دلوقتي ونودّيهم عندي البيت، وبعدها نشوف هنعمل إيه."' },
+                { t: 'p', c: 'شال حسين نور، ومشي علي جنب ليلى، واتجهوا كلهم ناحية القرية. وهما ماشيين في السكة، قابلوا واحد صاحبهم من القرية، فقالهم باستغراب:' },
+                { t: 'd', c: '— "إنتوا كنتوا فين؟ ده كان في اتنين شكلهم غريب جم هنا القرية، وفضلوا يلفّوا فيها، وسمعتهم بيتكلموا على واحدة اسمها نور… إنتوا تعرفوا مين نور دي؟"' },
+                { t: 'p', c: 'بص علي لحسين، ورجع بص لصاحبه وقاله:' },
+                { t: 'd', c: '— "طب هما راحوا فين؟"' },
+                { t: 'p', c: 'رد صاحبه:' },
+                { t: 'd', c: '— "معرفش… لقيتهم ماشيين ناحية المنطقة المهجورة اللي هناك دي."' },
+                { t: 'p', c: 'سألته ليلى بلهفة وخوف:' },
+                { t: 'd', c: '— "شكلهم كان عامل إزاي؟ وكانوا لابسين إيه؟ ومسمعتهمش قالوا إيه على نور؟"' },
+                { t: 'p', c: 'بص لها صاحبه باستغراب، ورجع بص لعلي وقاله:' },
+                { t: 'd', c: '— "هي مين دي؟"' },
+                { t: 'p', c: 'رد علي بجدية:' },
+                { t: 'd', c: '— "جاوب عليها دلوقتي."' },
+                { t: 'p', c: 'قالها وهو لسه متوتر:' },
+                { t: 'd', c: '— "شكلهم مكنش باين منه ملامح، وكانوا لابسين أسود في أسود… ومفهمتش منهم حاجة لما جابوا سيرة نور، وخفت منهم أصلاً وبعدت."' },
+                { t: 'p', c: 'قطع حسين الكلام بسرعة:' },
+                { t: 'd', c: '— "إحنا مينفعش نقف هنا كتير كده، يلا بسرعة على البيت وبعدين نفكر."' },
+                { t: 'p', c: 'وصلوا بيت علي. غطّى حسين نور كويس، وقعد جنبها يسألها بحنية:' },
+                { t: 'd', c: '— "إنتِ عاملة إيه؟ حاسة بإيه؟"' },
+                { t: 'p', c: 'ردت عليه وهي بترتعش:' },
+                { t: 'd', c: '— "خايفة…"' },
+                { t: 'p', c: 'حضنها حسين وطمّنها:' },
+                { t: 'd', c: '— "متخافيش، أنا جنبك."' },
+                { t: 'p', c: 'وقام رايح المطبخ يعمل لها شوربة سخنة تشربها وتدفّيها.' }
+              ]
+            },
+            {
+              id: 'ch4-s2',
+              title: '٢. الصوت اللي بيقطع… والهروب للجبل',
+              blocks: [
+                { t: 'p', c: 'وهو في المطبخ، قعدت ليلى جنب نور وقالتلها بعتاب ممزوج بخوف:' },
+                { t: 'd', c: '— "إنتِ إيه اللي طلّعك من البيت؟ مش أنا قايلالك متخرجيش من البيت؟"' },
+                { t: 'p', c: 'ردت عليها نور بصوت مكسور:' },
+                { t: 'd', c: '— "ما إنتِ سبتيني لوحدي فترة طويلة وكنت خايفة… فطلعت أدور عليكي."' },
+                { t: 'p', c: 'وفي اللحظة دي دخل علي وقال لليلى:' },
+                { t: 'd', c: '— "تليفون نور فين؟ أما نفتح ونرن على الرقم ده."' },
+                { t: 'p', c: 'فتحوا التليفون وبدأوا يرنوا على الرقم الغريب. في الأول، اداهم مغلق. رجعوا رنوا تاني… فجأة حد رد! بس الصوت كان بيقطع أوي، وباين عليه صوت راجل كبير بيحذرهم من حاجة، بس معرفوش يفهموا كلامه عشان الصوت بيقطع… وفجأة الخط قطع.' },
+                { t: 'p', c: 'رجع حسين بالشوربة السخنة اللي عملها، قعد جنب نور، وبدأ يشرّبها ويطبطب عليها وهو بيقولها:' },
+                { t: 'd', c: '— "اهدي، متخافيش."' },
+                { t: 'p', c: 'قاله علي بقلق:' },
+                { t: 'd', c: '— "إحنا رنينا على الرقم، بس الصوت مكنش واضح وبيقطع… بس باين كده إنه بيحذرنا من حاجة."' },
+                { t: 'p', c: 'وقبل ما يكمّل كلامه، وصلت رسالة تانية من نفس الرقم مكتوب فيها:' },
+                { t: 'aside', c: '<strong>«لازم تطلعوا من القرية دي بسرعة… مش هيسيبوا حد في حاله غير لما يوصلولكم.»</strong>' },
+                { t: 'p', c: 'وتحتها بعتلهم عنوان وكتب:' },
+                { t: 'aside', c: '<strong>«تعالولي على هناك، المكان ده هيبقى آمن لحد ما نشوف هنعمل إيه.»</strong>' },
+                { t: 'p', c: 'بص حسين في التليفون بشك وقال:' },
+                { t: 'd', c: '— "افرض ده واحد من الاتنين اللي بيدوروا علينا، وعاوز يوقعنا في فخ؟"' },
+                { t: 'p', c: 'رد عليه علي بهدوء ومنطق:' },
+                { t: 'd', c: '— "يعني في الأول بيقولنا اهربوا بدأوا يدوروا علينا، وبعدها عاوز يوقعنا في فخ؟ طب مكانش بعت حاجة من الأول وكان سابهم يوصلولنا وخلاص!"' },
+                { t: 'p', c: 'سألتهم ليلى بتوتر:' },
+                { t: 'd', c: '— "طب إحنا هنعمل إيه دلوقتي؟"' },
+                { t: 'p', c: 'قام علي داخل جوه، فتح الدولاب بتاعه وطلّع <strong>مسدس قديم كان بتاع والده</strong> ومعاه سكينة. ادّى السكينة لليلى وقالها:' },
+                { t: 'd', c: '— "خليها معاكي… وهنطلع دلوقتي على العنوان اللي قالنا عليه."' },
+                { t: 'p', c: 'اعترض حسين وهو باصص لنور:' },
+                { t: 'd', c: '— "نور دلوقتي تعبانة خالص، مش هنعرف نتحرك."' },
+                { t: 'p', c: 'قال علي بحسم:' },
+                { t: 'd', c: '— "مفيش وقت!"' },
+                { t: 'p', c: 'رد حسين بسرعة:' },
+                { t: 'd', c: '— "طب أنا هروح البيت بتاعي في ثانية وجاي."' },
+                { t: 'p', c: 'طار حسين على بيته، جاب جاكت تقيل ودوا، ورجع جري في لحظة. لبّس الجاكت لنور وادّاها الدوا وسندها، وبدأوا يتحركوا كلهم. وأول ما طلعوا برّه، لمحوا صاحبهم بيجري ناحيتهم ووشه مخطوف، وبيقولهم وهو بينهج:' },
+                { t: 'd', c: '— "الحقوا! دول رجعوا هنا!"' },
+                { t: 'p', c: 'اتوتر علي وحسين جداً، وقرروا يطلعوا من القرية فوراً. وعشان هما حافظين شوارع القرية شبر شبر، سلكوا طريق جانبي مختصر واتجهوا ناحية العنوان اللي بعتهولهم الرقم.' },
+                { t: 'p', c: 'المكان كان ورا <strong>الجبل</strong> اللي جنب القرية، في أعلى حتة تقريباً بتطل على النهر. اتحركوا بسرعة لحد ما وصلوا، بس أول ما قربوا حسين مكنش مرتاح…' },
+                { t: 'p', c: 'قدامهم كان فيه بيت هادي وسط العتمة، و<strong>حصان مربوط قدام الباب</strong>.' },
+                { t: 'p', c: 'أول ما <strong>ليلى</strong> شافت الحصان، جه في بالها فوراً الراجل اللي وصّلهم للقرية ليلة الهروب… وفي نفس اللحظة، اتحرك خيال خفيف ورا ستارة الشباك، فمسك علي المسدس في إيده بهدوء ووقف قدّام الباب قبل ما يخبّط.' },
+                { t: 'aside', c: '<strong>بس السؤال اللي جه في بال ليلى — وبرضه جه في بالك يا عزيزي — الراجل ده يعرف إيه عننا، وجاب رقم أختي منين؟</strong>' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'ch5',
+          numberLabel: 'الشابتر الخامس',
+          shortNum: '٥',
+          title: 'الحصان… وسر العيادة',
+          teaser: 'الوش اللي فتح الباب… والحقيقة اللي اتدفنت في ليلة الهروب.',
+          swatchClass: 'swatch-ch5',
+          sections: [
+            {
+              id: 'ch5-s1',
+              title: '١. الباب… والوش القديم',
+              blocks: [
+                { t: 'p', c: 'اتقدم <strong>علي</strong> وراح يخبّط على الباب الخشبي وسط سكون الليل.' },
+                { t: 'p', c: 'ثواني وفتحله راجل كبير، باين عليه إنه <strong>متعوّر في إيده</strong>. بص لعلي بلهفة وسأله:' },
+                { t: 'd', c: '— "إنت مين؟ وفين نور وليلى؟"' },
+                { t: 'p', c: 'ولما لمح البنتين واقفين ورا علي، وشّه نوّر شوية وقالهم:' },
+                { t: 'd', c: '— "حمدلله على السلامة والله… كبرتي يا ليلى، وبانت عليكِ المسؤولية في السنة دي. اتفضلي، خشّي بسرعة!"' },
+                { t: 'p', c: 'دخلوا كلهم بسرعة، وقفل الراجل الباب وراهم كويس. لسه هيبدأ يتكلم، قاطعته ليلى بلهفة:' },
+                { t: 'd', c: '— "إنت تعرفني أنا وأختي منين؟ وجبت رقمنا منين؟ أكيد كل ده مش صدفة!"' },
+                { t: 'p', c: 'رد عليها بصوت هادي ومتعب:' },
+                { t: 'd', c: '— "اقعدي بس واهدي… وأنا هحكيلك."' }
+              ]
+            },
+            {
+              id: 'ch5-s2',
+              title: '٢. سر العيادة',
+              blocks: [
+                { t: 'p', c: 'قعدوا كلهم حواليه، وبدأ يحكي بصوت تقيل:' },
+                { t: 'd', c: '— "اليوم اللي قابلتك فيه إنتِ وأختك ووصّلتكم للقرية… رجعت تاني المدينة، بس كان فيه حاجة غلط مش فاهمها. وأنا راجع، قابلت ست ماشية ومليانة دم، وقاعدة تنادي وتقول: «يا ليلى… يا نور… يا رب ميكونوش عملوا فيكم حاجة!»… وفجأة وقعت على الأرض.' },
+                { t: 'dc', c: 'رحت جري عشان ألحقها، خدتها وطلعت على العيادة بسرعة. لما وصلنا كان فيه جرح كبير في بطنها، وحاولت أتصرف على قد ما أقدر أنا والممرضة اللي في العيادة عشان نقفل الجرح ده ونعالجه.' },
+                { t: 'dc', c: 'وفجأة قامت فايقة وبدأت تزعق وتقول: «نوووور… ليلىىىى!»… بدأت أطمنها وأقولها: متقلقيش، ولادك بخير ووصلتهم للقرية.' },
+                { t: 'dc', c: 'بصتلي وكلها وجع، وقالتلي: إنت مين؟ وهم عاملين إيه؟ هم كويسين؟' },
+                { t: 'dc', c: 'قلتلها: متقلقيش هم كويسين، أنا كنت ماشي ولقيتهم تايهين وعاوزين يروحوا القرية وأنا وصلتهم.' },
+                { t: 'dc', c: 'قامت مطلّعة تليفون من جيبها وادتهولي، وقالتلي: «خليه معاك عشان لو حصلي حاجة تعرف توصلهم… التليفون ده فيه كل حاجة وهيفهمك إيه اللي بيحصل.»' },
+                { t: 'dc', c: 'وصوتها بدأ يوطى… والممرضة بتقولي مش عارفة أعمل حاجة والدكتور مش موجود! بصلتها وقلتلها: يعني إيه؟ هاتي بسرعة إبرة وخيط وأي حاجة تانية نطهّر الجرح بسرعة!' },
+                { t: 'dc', c: 'بس للأسف… وهي رايحة تجيبهم، الأم ماتت.' },
+                { t: 'dc', c: 'ومن يومها، نقلت قعدتي للبيت القديم ده فوق الجبل جنب قريتكم، عشان أبقى قريب منكم وأطمن عليكم من بعيد."' },
+                { t: 'p', c: 'ساد صمت تقيل في الأوضة بعد كلامه. عين <strong>ليلى</strong> اتملت دموع وهي ضامّة <strong>نور</strong> لصدرها، و<strong>علي</strong> و<strong>حسين</strong> باصّين للأرض مش لاقيين كلام يهوّن الصدمة.' },
+                { t: 'p', c: 'مدّ الراجل إيده في جيبه بالراحة، وطلّع <strong>تليفون مامتهم</strong> وحطّه على الترابيزة قدّامهم. وأول ما حطّه… عين ليلى وقعت على الجرح اللي في إيده، والدم اللي لسه مبيّن على القماشة المربوطة حواليها.' },
+                { t: 'p', c: 'سألته بصوت مبحوح:' },
+                { t: 'd', c: '— "…وإيدك دي؟ متعوّرة ليه؟"' },
+                { t: 'p', c: 'سكت الراجل لحظة، وبص ناحية الشباك في العتمة، وبعدين رجع بصلهم بصوت واطي بس تقيل:' },
+                { t: 'd', c: '— "عشان قبل ما أبعتلكم آخر رسالة… أنا شوفتهم قريبين من هنا. والسر اللي جوه التليفون ده هو السبب اللي خلّاهم يدوروا عليكم طول السنة دي… ومستعدين يقتلوا أي حد تاني عشان ما يطلعش."' },
+                { t: 'p', c: 'مدّت ليلى إيدها وهي بترتعش عشان تاخد تليفون مامتها…' },
+                { t: 'p', c: 'وفي اللحظة دي بالظبط، <strong>سمعوا الحصان برّه بيتحرك بعصبية، وبعدها صوت صرير خفيف عند الباب… كأن في حد وقف قدّامه!</strong>' }
+              ]
+            }
+          ]
         }
       ];
 
@@ -1986,7 +2550,8 @@
         theme: 'night',
         fontSize: window.innerWidth <= 680 ? 18 : 20,
         lastChapterId: null,
-        scrollByChapter: {}
+        scrollByChapter: {},
+        liked: false
       };
 
       try {
@@ -1996,7 +2561,8 @@
             theme: ['night', 'sepia', 'light'].includes(raw.theme) ? raw.theme : 'night',
             fontSize: Math.min(28, Math.max(16, Number(raw.fontSize) || state.fontSize)),
             lastChapterId: raw.lastChapterId || null,
-            scrollByChapter: raw.scrollByChapter && typeof raw.scrollByChapter === 'object' ? raw.scrollByChapter : {}
+            scrollByChapter: raw.scrollByChapter && typeof raw.scrollByChapter === 'object' ? raw.scrollByChapter : {},
+            liked: Boolean(raw.liked)
           };
         }
       } catch (e) {}
@@ -2027,6 +2593,7 @@
       const btnHeaderChapter = document.getElementById('btn-header-chapter');
       const btnReaderHome = document.getElementById('btn-reader-home');
       const btnReaderToc = document.getElementById('btn-reader-toc');
+      const btnHeaderHeart = document.getElementById('btn-header-heart');
       const progressFill = document.getElementById('reading-progress');
 
       const chapterBannerSlot = document.getElementById('chapter-banner-slot');
@@ -2081,22 +2648,89 @@
       }
 
       /* ============================================================
-         5. VIEW NAVIGATION (Main Cover <-> Chapter Cover <-> Reader)
+         4B. INTERACTIVE HEART / LIKE LOGIC & FLOATING PARTICLES
          ============================================================ */
+      function spawnHeartBurst(sourceEl) {
+        if (!sourceEl) return;
+        const rect = sourceEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const count = 9;
+        for (let i = 0; i < count; i++) {
+          const span = document.createElement('span');
+          span.className = 'floating-heart';
+          span.textContent = '❤';
+          const dx = (Math.random() - 0.5) * 120;
+          const dy = 55 + Math.random() * 85;
+          const rot = (Math.random() - 0.5) * 40;
+          const rotEnd = rot + (Math.random() - 0.5) * 50;
+          span.style.left = cx + 'px';
+          span.style.top = cy + 'px';
+          span.style.fontSize = (12 + Math.random() * 11) + 'px';
+          span.style.setProperty('--dx', dx.toFixed(1) + 'px');
+          span.style.setProperty('--dy', dy.toFixed(1) + 'px');
+          span.style.setProperty('--rot', rot.toFixed(1) + 'deg');
+          span.style.setProperty('--rot-end', rotEnd.toFixed(1) + 'deg');
+          span.style.animationDelay = (i * 0.03) + 's';
+          document.body.appendChild(span);
+          setTimeout(() => span.remove(), 1150);
+        }
+      }
+
+      function syncHeartUI() {
+        const liked = Boolean(state.liked);
+        if (btnHeaderHeart) {
+          btnHeaderHeart.classList.toggle('is-liked', liked);
+          btnHeaderHeart.setAttribute('aria-pressed', String(liked));
+        }
+        const heartCard = document.getElementById('heart-card');
+        const heartCardMsg = document.getElementById('heart-card-msg');
+        const heartBigBtn = document.getElementById('btn-heart-big');
+        if (heartCard && heartCardMsg) {
+          heartCard.classList.toggle('is-liked', liked);
+          heartCardMsg.textContent = liked ? 'شكراً إنك قرأتيها ❤️' : 'ضغطة واحدة بس لو القصة لمستك';
+        }
+        if (heartBigBtn) {
+          heartBigBtn.setAttribute('aria-pressed', String(liked));
+        }
+        const subtleBar = document.getElementById('heart-subtle-bar');
+        const subtleText = document.getElementById('heart-subtle-text');
+        const subtleBtn = document.getElementById('btn-heart-subtle');
+        if (subtleBar && subtleText) {
+          subtleBar.classList.toggle('is-liked', liked);
+          subtleText.textContent = liked ? 'شكراً إنك قرأتيها ❤️' : 'لو حبيتيها دوسي على القلب';
+        }
+        if (subtleBtn) {
+          subtleBtn.setAttribute('aria-pressed', String(liked));
+        }
+      }
+
+      function toggleHeart(sourceEl) {
+        state.liked = !state.liked;
+        saveState();
+        syncHeartUI();
+        if (state.liked) {
+          spawnHeartBurst(sourceEl);
+        }
+      }
+
+      /* ============================================================
+         5. VIEW NAVIGATION (Cover / Chapter Interlude / Reader)
+         ============================================================ */
+      /** Returns to the main landing cover screen */
       function showMainCover() {
         closeDrawer();
         closeSettings();
         currentView = 'cover';
+        if (state.lastChapterId) {
+          btnCoverContinue.hidden = false;
+        }
         screenChapterCover.classList.remove('is-active');
         screenReader.classList.remove('is-active');
         setTimeout(() => {
           if (currentView !== 'reader') screenReader.hidden = true;
         }, 420);
         screenCover.classList.add('is-active');
-
-        if (state.lastChapterId) {
-          btnCoverContinue.hidden = false;
-        }
       }
 
       /** Always displays the standalone full-screen illustrated interlude page for a chapter */
@@ -2191,8 +2825,30 @@
           footerHtml += `
             <div class="ending-box">
               <div class="ornament" aria-hidden="true"><span class="ornament-diamond"></span></div>
-              <h3>يتبع في الشابتر الرابع…</h3>
-              <p>وقفنا هنا عند سؤال علي… والرحلة لسه ما خلصتش.</p>
+              <h3>يتبع في الشابتر السادس…</h3>
+              <p>وقفنا هنا عند صوت الصرير قدام الباب… والخطر بقى على بُعد خطوة.</p>
+            </div>
+            <div id="heart-card" class="heart-card ${state.liked ? 'is-liked' : ''}">
+              <p class="heart-card-prompt">لو حبيتيها دوسي على القلب</p>
+              <div class="heart-big-wrap">
+                <button type="button" id="btn-heart-big" class="heart-big-btn" aria-label="لو حبيتيها دوسي على القلب" aria-pressed="${state.liked}">
+                  <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                  </svg>
+                </button>
+              </div>
+              <p id="heart-card-msg" class="heart-card-msg">${state.liked ? 'شكراً إنك قرأتيها ❤️' : 'ضغطة واحدة بس لو القصة لمستك'}</p>
+            </div>
+          `;
+        } else {
+          footerHtml += `
+            <div id="heart-subtle-bar" class="heart-subtle-bar ${state.liked ? 'is-liked' : ''}">
+              <button type="button" id="btn-heart-subtle" class="heart-mini-trigger" aria-label="لو حبيتيها دوسي على القلب" aria-pressed="${state.liked}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </button>
+              <span id="heart-subtle-text">${state.liked ? 'شكراً إنك قرأتيها ❤️' : 'لو حبيتيها دوسي على القلب'}</span>
             </div>
           `;
         }
@@ -2229,6 +2885,12 @@
         });
         const endingHome = document.getElementById('btn-ending-home');
         if (endingHome) endingHome.addEventListener('click', showMainCover);
+
+        const heartBigBtn = document.getElementById('btn-heart-big');
+        if (heartBigBtn) heartBigBtn.addEventListener('click', () => toggleHeart(heartBigBtn));
+
+        const heartSubtleBtn = document.getElementById('btn-heart-subtle');
+        if (heartSubtleBtn) heartSubtleBtn.addEventListener('click', () => toggleHeart(heartSubtleBtn));
 
         // Transition into reader
         currentView = 'reader';
@@ -2344,6 +3006,7 @@
       btnHeaderChapter.addEventListener('click', () => openChapterCover(activeChapterId));
       btnReaderHome.addEventListener('click', showMainCover);
       btnReaderToc.addEventListener('click', openDrawer);
+      btnHeaderHeart.addEventListener('click', () => toggleHeart(btnHeaderHeart));
 
       btnSettingsToggle.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -2378,6 +3041,7 @@
       // Initialize saved preferences
       applyTheme(state.theme);
       applyFontSize(state.fontSize);
+      syncHeartUI();
       renderDrawer();
       if (state.lastChapterId) {
         btnCoverContinue.hidden = false;
