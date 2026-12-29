@@ -1020,9 +1020,24 @@
        8B. INTERACTIVE HEART / LIKE FEATURE
        ============================================================ */
     :root {
-      --heart-color: #e14b62;
-      --heart-glow: rgba(225, 75, 98, 0.35);
-      --heart-soft: rgba(225, 75, 98, 0.12);
+      --heart-color: #549cf7;
+      --heart-border: rgba(84, 156, 247, 0.42);
+      --heart-glow: rgba(84, 156, 247, 0.35);
+      --heart-soft: rgba(84, 156, 247, 0.13);
+    }
+
+    [data-theme="sepia"] {
+      --heart-color: #2f6da3;
+      --heart-border: rgba(47, 109, 163, 0.4);
+      --heart-glow: rgba(47, 109, 163, 0.28);
+      --heart-soft: rgba(47, 109, 163, 0.11);
+    }
+
+    [data-theme="light"] {
+      --heart-color: #2563eb;
+      --heart-border: rgba(37, 99, 235, 0.38);
+      --heart-glow: rgba(37, 99, 235, 0.28);
+      --heart-soft: rgba(37, 99, 235, 0.1);
     }
 
     .icon-pill-btn.heart-btn-header {
@@ -1032,7 +1047,7 @@
       transition: transform 0.25s ease, fill 0.25s ease, stroke 0.25s ease;
     }
     .icon-pill-btn.heart-btn-header.is-liked {
-      border-color: rgba(225, 75, 98, 0.45);
+      border-color: var(--heart-border);
       background: var(--heart-soft);
       color: var(--heart-color);
     }
@@ -1042,7 +1057,7 @@
       animation: heartSpring 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Subtle reminder row at end of Chapter 1 & 2 */
+    /* Subtle reminder row at end of earlier chapters */
     .heart-subtle-bar {
       display: flex;
       align-items: center;
@@ -1060,7 +1075,7 @@
       transition: border-color 0.28s ease, background-color 0.28s ease;
     }
     .heart-subtle-bar.is-liked {
-      border-color: rgba(225, 75, 98, 0.38);
+      border-color: var(--heart-border);
       background: var(--heart-soft);
       color: var(--text-primary);
     }
@@ -1077,6 +1092,8 @@
     .heart-mini-trigger svg {
       width: 22px;
       height: 22px;
+      fill: transparent;
+      stroke: currentColor;
       transition: transform 0.25s ease, fill 0.25s ease;
     }
     .heart-mini-trigger:hover svg {
@@ -1087,7 +1104,7 @@
       animation: heartSpring 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Prominent Heart Card at End of Chapter 3 */
+    /* Prominent Like Card at End of Last Chapter */
     .heart-card {
       position: relative;
       text-align: center;
@@ -1110,7 +1127,7 @@
       pointer-events: none;
     }
     .heart-card.is-liked {
-      border-color: rgba(225, 75, 98, 0.4);
+      border-color: var(--heart-border);
     }
     .heart-card.is-liked::before {
       opacity: 1;
@@ -1135,7 +1152,7 @@
       width: 82px;
       height: 82px;
       border-radius: 50%;
-      border: 1.5px solid rgba(225, 75, 98, 0.38);
+      border: 1.5px solid var(--heart-border);
       background: var(--bg-page);
       color: var(--heart-color);
       display: inline-flex;
@@ -1154,11 +1171,11 @@
       transform: scale(0.95);
     }
     .heart-big-btn svg {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       fill: transparent;
       stroke: currentColor;
-      stroke-width: 1.85;
+      stroke-width: 1.8;
       transition: fill 0.28s ease, stroke 0.28s ease;
     }
     .heart-card.is-liked .heart-big-btn {
@@ -1659,9 +1676,10 @@
 
         <!-- Left (RTL End): Reading Settings Popover Trigger -->
         <div class="header-actions">
-          <button id="btn-header-heart" class="icon-pill-btn heart-btn-header" type="button" title="لو حبيتيها دوسي على القلب" aria-label="أعجبتني الرواية" aria-pressed="false">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          <button id="btn-header-heart" class="icon-pill-btn heart-btn-header" type="button" title="إيه رأيك يا عزيزي؟" aria-label="إيه رأيك يا عزيزي؟" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.2" y="10.2" width="3.7" height="10.8" rx="1.1"></rect>
+              <path d="M8.5 21H17.6Q19.6 21 19.95 19L21.1 12.2Q21.45 9.8 19.05 9.8H14.1V5.6Q14.1 2.8 11.6 2.8L8.5 10.2Z"></path>
             </svg>
           </button>
 
@@ -2655,11 +2673,11 @@
         const rect = sourceEl.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
-        const count = 9;
+        const count = 6;
         for (let i = 0; i < count; i++) {
           const span = document.createElement('span');
           span.className = 'floating-heart';
-          span.textContent = '❤';
+          span.textContent = '👍';
           const dx = (Math.random() - 0.5) * 120;
           const dy = 55 + Math.random() * 85;
           const rot = (Math.random() - 0.5) * 40;
@@ -2688,7 +2706,7 @@
         const heartBigBtn = document.getElementById('btn-heart-big');
         if (heartCard && heartCardMsg) {
           heartCard.classList.toggle('is-liked', liked);
-          heartCardMsg.textContent = liked ? 'شكراً إنك قرأتيها ❤️' : 'ضغطة واحدة بس لو القصة لمستك';
+          heartCardMsg.textContent = liked ? 'شكراً على رأيك يا عزيزي 👍' : '';
         }
         if (heartBigBtn) {
           heartBigBtn.setAttribute('aria-pressed', String(liked));
@@ -2698,7 +2716,7 @@
         const subtleBtn = document.getElementById('btn-heart-subtle');
         if (subtleBar && subtleText) {
           subtleBar.classList.toggle('is-liked', liked);
-          subtleText.textContent = liked ? 'شكراً إنك قرأتيها ❤️' : 'لو حبيتيها دوسي على القلب';
+          subtleText.textContent = liked ? 'شكراً على رأيك يا عزيزي 👍' : 'إيه رأيك يا عزيزي؟';
         }
         if (subtleBtn) {
           subtleBtn.setAttribute('aria-pressed', String(liked));
@@ -2829,26 +2847,28 @@
               <p>وقفنا هنا عند صوت الصرير قدام الباب… والخطر بقى على بُعد خطوة.</p>
             </div>
             <div id="heart-card" class="heart-card ${state.liked ? 'is-liked' : ''}">
-              <p class="heart-card-prompt">لو حبيتيها دوسي على القلب</p>
+              <p class="heart-card-prompt">إيه رأيك يا عزيزي؟</p>
               <div class="heart-big-wrap">
-                <button type="button" id="btn-heart-big" class="heart-big-btn" aria-label="لو حبيتيها دوسي على القلب" aria-pressed="${state.liked}">
+                <button type="button" id="btn-heart-big" class="heart-big-btn" aria-label="لايك" aria-pressed="${state.liked}">
                   <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    <rect x="2.2" y="10.2" width="3.7" height="10.8" rx="1.1"></rect>
+                    <path d="M8.5 21H17.6Q19.6 21 19.95 19L21.1 12.2Q21.45 9.8 19.05 9.8H14.1V5.6Q14.1 2.8 11.6 2.8L8.5 10.2Z"></path>
                   </svg>
                 </button>
               </div>
-              <p id="heart-card-msg" class="heart-card-msg">${state.liked ? 'شكراً إنك قرأتيها ❤️' : 'ضغطة واحدة بس لو القصة لمستك'}</p>
+              <p id="heart-card-msg" class="heart-card-msg">${state.liked ? 'شكراً على رأيك يا عزيزي 👍' : ''}</p>
             </div>
           `;
         } else {
           footerHtml += `
             <div id="heart-subtle-bar" class="heart-subtle-bar ${state.liked ? 'is-liked' : ''}">
-              <button type="button" id="btn-heart-subtle" class="heart-mini-trigger" aria-label="لو حبيتيها دوسي على القلب" aria-pressed="${state.liked}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              <button type="button" id="btn-heart-subtle" class="heart-mini-trigger" aria-label="لايك" aria-pressed="${state.liked}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2.2" y="10.2" width="3.7" height="10.8" rx="1.1"></rect>
+                  <path d="M8.5 21H17.6Q19.6 21 19.95 19L21.1 12.2Q21.45 9.8 19.05 9.8H14.1V5.6Q14.1 2.8 11.6 2.8L8.5 10.2Z"></path>
                 </svg>
               </button>
-              <span id="heart-subtle-text">${state.liked ? 'شكراً إنك قرأتيها ❤️' : 'لو حبيتيها دوسي على القلب'}</span>
+              <span id="heart-subtle-text">${state.liked ? 'شكراً على رأيك يا عزيزي 👍' : 'إيه رأيك يا عزيزي؟'}</span>
             </div>
           `;
         }
@@ -2904,7 +2924,7 @@
             const target = document.getElementById(scrollToSectionId);
             if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
           } else {
-            window.scrollTo({ top: 0, behavior: 'instant' });
+            window.scrollTo(0, 0);
           }
           updateProgressBar();
         });
