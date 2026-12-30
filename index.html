@@ -114,6 +114,18 @@
       --ch-accent-border: rgba(228, 182, 108, 0.38);
       --ch-banner-bg: linear-gradient(135deg, #191112 0%, #2c1d1a 52%, #432d23 100%);
     }
+    [data-chapter="ch6"] {
+      --ch-accent: #8dc2c7;
+      --ch-accent-soft: rgba(141, 194, 199, 0.14);
+      --ch-accent-border: rgba(141, 194, 199, 0.36);
+      --ch-banner-bg: linear-gradient(135deg, #0b141d 0%, #152533 54%, #203745 100%);
+    }
+    [data-chapter="ch7"] {
+      --ch-accent: #e07b72;
+      --ch-accent-soft: rgba(224, 123, 114, 0.14);
+      --ch-accent-border: rgba(224, 123, 114, 0.36);
+      --ch-banner-bg: linear-gradient(135deg, #1b0d12 0%, #30171e 52%, #4a232a 100%);
+    }
 
     /* ============================================================
        2. BASE RESET & SCROLLBAR
@@ -1327,6 +1339,8 @@
     .swatch-ch3 { background: linear-gradient(135deg, #17162a, #413e63); }
     .swatch-ch4 { background: linear-gradient(135deg, #121826, #3d2c3e); }
     .swatch-ch5 { background: linear-gradient(135deg, #1a1112, #4b3225); }
+    .swatch-ch6 { background: linear-gradient(135deg, #0b141d, #244052); }
+    .swatch-ch7 { background: linear-gradient(135deg, #1b0d12, #52262f); }
 
     .drawer-ch-info {
       flex: 1;
@@ -1420,6 +1434,17 @@
       }
       .ch-cover-footer {
         padding: 0 1rem;
+      }
+      /* Keep 7 chapter dots comfortable on narrow mobile screens */
+      .chapter-dots {
+        gap: 0.38rem;
+      }
+      .chapter-dot-btn {
+        width: 16px;
+        height: 7px;
+      }
+      .chapter-dot-btn.active {
+        width: 28px;
       }
       #settings-popover {
         left: 12px;
@@ -1566,7 +1591,7 @@
         <span class="ornament-diamond"></span>
       </div>
       <h1 class="cover-title">رواية تحت الأنقاض</h1>
-      <p class="cover-subtitle">خمسة فصول متصلة</p>
+      <p class="cover-subtitle">سبعة فصول متصلة</p>
       <div class="ornament" style="margin-top: 1.25rem;" aria-hidden="true">
         <span class="ornament-diamond"></span>
       </div>
@@ -1633,6 +1658,8 @@
         <button class="chapter-dot-btn" type="button" data-dot-ch="ch3" aria-label="الشابتر الثالث"></button>
         <button class="chapter-dot-btn" type="button" data-dot-ch="ch4" aria-label="الشابتر الرابع"></button>
         <button class="chapter-dot-btn" type="button" data-dot-ch="ch5" aria-label="الشابتر الخامس"></button>
+        <button class="chapter-dot-btn" type="button" data-dot-ch="ch6" aria-label="الشابتر السادس"></button>
+        <button class="chapter-dot-btn" type="button" data-dot-ch="ch7" aria-label="الشابتر السابع"></button>
       </div>
     </div>
   </section>
@@ -1742,7 +1769,7 @@
     <div class="drawer-header">
       <div>
         <h2>فهرس الشباتر</h2>
-        <p>رواية تحت الأنقاض — ٥ شباتر</p>
+        <p>رواية تحت الأنقاض — ٧ شباتر</p>
       </div>
       <button id="btn-drawer-close" class="icon-pill-btn" type="button" aria-label="إغلاق الفهرس">✕</button>
     </div>
@@ -2183,6 +2210,185 @@
             <ellipse class="anim-mist-1" cx="460" cy="675" rx="460" ry="34" fill="url(#c5-mist)"/>
             <ellipse class="anim-mist-2" cx="1010" cy="690" rx="460" ry="32" fill="url(#c5-mist)"/>
           </svg>
+        `,
+        ch6: `
+          <svg class="scene-svg-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="c6-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#060c13"/>
+                <stop offset="50%" stop-color="#0f1e2b"/>
+                <stop offset="84%" stop-color="#1e3545"/>
+                <stop offset="100%" stop-color="#2e4856"/>
+              </linearGradient>
+              <linearGradient id="c6-ground" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0e1821"/>
+                <stop offset="100%" stop-color="#05090d"/>
+              </linearGradient>
+              <radialGradient id="c6-cyan-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#c9edf0" stop-opacity="0.72"/>
+                <stop offset="40%" stop-color="#8dc2c7" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#8dc2c7" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="c6-amber-slit" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffdfa6" stop-opacity="0.9"/>
+                <stop offset="45%" stop-color="#d99a52" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="#d99a52" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="c6-mist" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#8cb4bd" stop-opacity="0"/>
+                <stop offset="50%" stop-color="#b4d4db" stop-opacity="0.16"/>
+                <stop offset="100%" stop-color="#8cb4bd" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect width="1440" height="620" fill="url(#c6-sky)"/>
+            <!-- Cold Pre-Dawn Stars -->
+            <g fill="#e4f2f4">
+              <circle class="anim-star-1" cx="170" cy="95" r="1.4"/>
+              <circle class="anim-star-2" cx="410" cy="70" r="1.2"/>
+              <circle class="anim-star-1" cx="685" cy="118" r="1.5"/>
+              <circle class="anim-star-2" cx="955" cy="80" r="1.3"/>
+              <circle class="anim-star-1" cx="1235" cy="110" r="1.4"/>
+            </g>
+            <!-- Faint Horizon Cloud Glow -->
+            <ellipse cx="720" cy="590" rx="580" ry="155" fill="url(#c6-cyan-glow)" opacity="0.22"/>
+            <!-- Mountain Silhouette -->
+            <path d="M0 570 L240 435 L485 520 L770 390 L1085 510 L1320 420 L1440 470 L1440 625 L0 625 Z" fill="#0d1822"/>
+            <rect y="605" width="1440" height="295" fill="url(#c6-ground)"/>
+            <!-- Tall Pines Flanking Yard -->
+            <g fill="#070d12">
+              <polygon points="90,640 155,405 220,640"/>
+              <polygon points="165,645 238,360 310,645"/>
+              <polygon points="1115,650 1190,415 1265,650"/>
+              <polygon points="1205,648 1288,370 1370,648"/>
+            </g>
+            <!-- Upper House Silhouette in Distance -->
+            <g transform="translate(815,438)">
+              <rect x="0" y="55" width="215" height="105" rx="2" fill="#081016"/>
+              <polygon points="-28,60 107,-8 242,60" fill="#050a0e"/>
+              <!-- Dimly Lit Window Inside Main House -->
+              <circle class="anim-lamp" cx="145" cy="100" r="65" fill="url(#c6-amber-slit)" opacity="0.45"/>
+              <rect x="125" y="84" width="40" height="32" rx="2" fill="#e6b677" opacity="0.72"/>
+              <rect x="52" y="96" width="32" height="64" fill="#101820"/>
+            </g>
+            <!-- Secret Storage Shed in Foreground Left with Soft Phone/Lantern Light -->
+            <g transform="translate(365,505)">
+              <rect x="0" y="42" width="168" height="96" rx="3" fill="#070d13"/>
+              <polygon points="-20,46 84,-4 188,46" fill="#04080c"/>
+              <!-- Tiny Cyan Phone-Screen Glow Through Cracked Window -->
+              <circle class="anim-lamp" cx="62" cy="86" r="64" fill="url(#c6-cyan-glow)" opacity="0.58"/>
+              <rect x="46" y="72" width="32" height="24" rx="2" fill="#b9e6eb" opacity="0.88"/>
+              <line x1="62" y1="72" x2="62" y2="96" stroke="#0c1820" stroke-width="2.5"/>
+              <!-- Closed Heavy Wooden Door -->
+              <rect x="104" y="66" width="40" height="72" fill="#0d1720"/>
+              <circle cx="112" cy="104" r="2.5" fill="#8dc2c7" opacity="0.7"/>
+            </g>
+            <!-- Two Distant Approaching Shadows on Ridge (Subtle Suspense) -->
+            <g fill="#030608" opacity="0.92">
+              <ellipse cx="972" cy="596" rx="11" ry="18"/>
+              <circle cx="972" cy="573" r="6.5"/>
+              <rect x="965" y="610" width="5" height="24"/>
+              <rect x="974" y="610" width="5" height="24"/>
+              <ellipse cx="1012" cy="599" rx="10" ry="17"/>
+              <circle cx="1012" cy="577" r="6"/>
+              <rect x="1006" y="612" width="4.5" height="23"/>
+              <rect x="1014" y="612" width="4.5" height="23"/>
+            </g>
+            <!-- Subtle Mist Sweeping Across the Yard -->
+            <ellipse class="anim-mist-1" cx="460" cy="645" rx="470" ry="34" fill="url(#c6-mist)"/>
+            <ellipse class="anim-mist-2" cx="1010" cy="670" rx="450" ry="32" fill="url(#c6-mist)"/>
+            <path d="M0 900 L0 790 Q240 810 490 875 L570 900 Z" fill="#030508"/>
+          </svg>
+        `,
+        ch7: `
+          <svg class="scene-svg-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="c7-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0f070a"/>
+                <stop offset="48%" stop-color="#261117"/>
+                <stop offset="82%" stop-color="#441f25"/>
+                <stop offset="100%" stop-color="#693433"/>
+              </linearGradient>
+              <linearGradient id="c7-water" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2d171c"/>
+                <stop offset="50%" stop-color="#170c10"/>
+                <stop offset="100%" stop-color="#090406"/>
+              </linearGradient>
+              <radialGradient id="c7-beacon" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffe7c2" stop-opacity="0.96"/>
+                <stop offset="36%" stop-color="#e07b72" stop-opacity="0.46"/>
+                <stop offset="100%" stop-color="#e07b72" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="c7-lamp-warm" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff0cc" stop-opacity="0.95"/>
+                <stop offset="40%" stop-color="#e8b068" stop-opacity="0.42"/>
+                <stop offset="100%" stop-color="#e8b068" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="c7-beam" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#f7dfd0" stop-opacity="0.34"/>
+                <stop offset="100%" stop-color="#f7dfd0" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="c7-mist" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#d49e9b" stop-opacity="0"/>
+                <stop offset="50%" stop-color="#e0b4b0" stop-opacity="0.16"/>
+                <stop offset="100%" stop-color="#d49e9b" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect width="1440" height="585" fill="url(#c7-sky)"/>
+            <!-- Sparse Fading Stars -->
+            <g fill="#f7e8e6">
+              <circle class="anim-star-1" cx="195" cy="110" r="1.4"/>
+              <circle class="anim-star-2" cx="480" cy="80" r="1.2"/>
+              <circle class="anim-star-1" cx="760" cy="115" r="1.5"/>
+              <circle class="anim-star-2" cx="1055" cy="78" r="1.3"/>
+              <circle class="anim-star-1" cx="1290" cy="135" r="1.4"/>
+            </g>
+            <!-- Soft Crimson Pre-Dawn Horizon Glow -->
+            <ellipse cx="720" cy="575" rx="640" ry="185" fill="url(#c7-beacon)" opacity="0.24"/>
+            <!-- Far Riverbank & Trees -->
+            <path d="M0 570 Q310 475 680 545 T1440 495 L1440 595 L0 595 Z" fill="#180b0f"/>
+            <g fill="#100609">
+              <polygon points="820,565 868,415 916,565"/>
+              <polygon points="885,570 938,388 990,570"/>
+              <polygon points="1220,572 1278,405 1336,572"/>
+              <polygon points="1295,575 1358,380 1420,575"/>
+            </g>
+            <!-- Dark River -->
+            <rect y="585" width="1440" height="315" fill="url(#c7-water)"/>
+            <!-- Fisherman's Cabin Beacon of Hope -->
+            <g transform="translate(990,452)">
+              <rect x="0" y="54" width="210" height="96" rx="3" fill="#0d0608"/>
+              <polygon points="-28,60 105,-6 238,60" fill="#080305"/>
+              <rect x="155" y="4" width="24" height="36" fill="#080305"/>
+              <circle class="anim-lamp" cx="102" cy="98" r="118" fill="url(#c7-lamp-warm)" opacity="0.72"/>
+              <rect x="74" y="78" width="56" height="40" rx="4" fill="#f7cf86"/>
+              <line x1="102" y1="78" x2="102" y2="118" stroke="#1e0d0d" stroke-width="3"/>
+              <line x1="74" y1="98" x2="130" y2="98" stroke="#1e0d0d" stroke-width="3"/>
+              <rect x="-110" y="142" width="120" height="8" fill="#0a0406"/>
+              <rect x="-92" y="146" width="7" height="36" fill="#0a0406"/>
+              <rect x="-42" y="146" width="7" height="36" fill="#0a0406"/>
+            </g>
+            <!-- Warm Water Shimmer from Cabin -->
+            <g class="anim-shimmer">
+              <ellipse cx="1092" cy="645" rx="76" ry="12" fill="url(#c7-lamp-warm)" opacity="0.62"/>
+              <ellipse cx="1092" cy="705" rx="58" ry="9" fill="url(#c7-lamp-warm)" opacity="0.42"/>
+              <ellipse cx="1092" cy="762" rx="40" ry="7" fill="url(#c7-lamp-warm)" opacity="0.28"/>
+            </g>
+            <!-- Distant Flashlight Beam Moving Through Darkness on Left Shore -->
+            <g class="anim-lantern-2">
+              <polygon points="195,570 480,530 480,615" fill="url(#c7-beam)"/>
+              <circle cx="195" cy="570" r="24" fill="url(#c7-beacon)" opacity="0.88"/>
+              <circle cx="195" cy="570" r="3.6" fill="#fff0e3"/>
+            </g>
+            <!-- Moored Wooden Boat -->
+            <g class="anim-boat" transform="translate(770,645)">
+              <path d="M0 10 Q75 44 155 10 L138 28 Q75 50 18 28 Z" fill="#080305"/>
+            </g>
+            <!-- Drifting Mist -->
+            <ellipse class="anim-mist-1" cx="460" cy="595" rx="450" ry="34" fill="url(#c7-mist)"/>
+            <ellipse class="anim-mist-2" cx="1020" cy="620" rx="460" ry="32" fill="url(#c7-mist)"/>
+            <!-- Foreground Reeds -->
+            <path d="M0 900 L0 725 Q42 765 76 822 Q108 718 128 708 Q112 782 152 848 L245 900 Z" fill="#060204"/>
+          </svg>
         `
       };
 
@@ -2557,6 +2763,183 @@
               ]
             }
           ]
+        },
+        {
+          id: 'ch6',
+          numberLabel: 'الشابتر السادس',
+          shortNum: '٦',
+          title: 'المخزن… والجزيرة المفقودة',
+          teaser: 'أسرار تتكشف في العتمة… وخريطة غامضة قبل أن ينكسر الباب.',
+          swatchClass: 'swatch-ch6',
+          sections: [
+            {
+              id: 'ch6-s1',
+              title: '١. الضيف الغريب… والرسالة في المخزن',
+              blocks: [
+                { t: 'p', c: 'قال الراجل الكبير لـ<strong>ليلى</strong> بسرعة وصوت واطي:' },
+                { t: 'd', c: '— "خدي التليفون وخليه معاكي، واطلعوا إنتوا من الباب اللي ورا… هتلاقوا مخزن هناك، استخبوا فيه بسرعة، يلا!"' },
+                { t: 'p', c: 'أخد <strong>علي</strong> و<strong>حسين</strong> <strong>ليلى</strong> و<strong>نور</strong>، وطلعوا بسرعة على المخزن.' },
+                { t: 'p', c: 'وقام الراجل الكبير يفتح الباب… ولقى قدّامه راجل ضخم، <strong>لابس أسود في أسود والضلمة مخبّية ملامحه</strong>. الراجل لما شافه مقدرش ياخد نفسه، وطلع الكلام من بقه بالعافية:' },
+                { t: 'd', c: '— "إنت مين؟"' },
+                { t: 'p', c: 'رد عليه الشخص الغريب بصوت هادي:' },
+                { t: 'd', c: '— "أنا مش من هنا، وتايه وبلف بقالي كتير… فعاوز أقعد في حتة لحد ما النهار يطلع بس."' },
+                { t: 'p', c: 'خد الراجل الكبير نفسه، بس في نفس الوقت حاسس إن فيه حاجة غلط… ومع ذلك قال يدخّله عشان يعرف مين ده. قاله:' },
+                { t: 'd', c: '— "خش، خش… تعالى."' },
+                { t: 'p', c: 'دخّله وبدأ يسأله:' },
+                { t: 'd', c: '— "إنت جاي منين؟ وبتدوّر على إيه؟"' },
+                { t: 'p', c: 'رد الغريب:' },
+                { t: 'd', c: '— "أنا كنت عايش مع جدي في قرية بعيدة من بعد ما أمي وأبويا ماتوا."' },
+                { t: 'p', c: 'قاله الراجل:' },
+                { t: 'd', c: '— "طب إنت إيه اللي جابك هنا؟"' },
+                { t: 'p', c: 'رد عليه:' },
+                { t: 'd', c: '— "جدي تعب جداً فجأة، وفي دوا معين لازم ياخده، والدوا ده كان في المدينة… بس شكلي كده تهت."' },
+                { t: 'p', c: 'قاله الراجل:' },
+                { t: 'd', c: '— "متقلقش، المدينة قريبة من هنا. نام والصبح هبقى أدلّك على الطريق… هو إنت اسمك إيه؟"' },
+                { t: 'p', c: 'رد عليه الغريب بنبرة حذرة — كأنه متخفي أو مش عاوز يبان:' },
+                { t: 'd', c: '— "مش لازم تعرف اسمي."' },
+                { t: 'p', c: 'بصله الراجل باستغراب، وبرضه مش مرتاحله خالص. فقام كأنه داخل يجيبله بطانية أو مية من جوه، وفي اللحظة دي طلّع تليفونه وبعت رسالة بسرعة على <strong>تليفون نور</strong> اللي معاهم، قالهم فيها:' },
+                { t: 'aside', c: '<strong>«خليكم في المخزن لحد الصبح.»</strong>' }
+              ]
+            },
+            {
+              id: 'ch6-s2',
+              title: '٢. الخريطة… والجزيرة المفقودة',
+              blocks: [
+                { t: 'p', c: 'وصلت الرسالة، فقرتها ليلى وقالت لعلي وحسين. جوه المخزن، كان <strong>علي</strong> قاعد جنب <strong>ليلى</strong> ومجهّز مسدسه في إيده احتياطي (والسكينة لسه معاها)، و<strong>نور</strong> نايمة من التعب على رجل <strong>حسين</strong> اللي مدفّيها بالجاكت والبطانية.' },
+                { t: 'p', c: 'قال حسين لليلى:' },
+                { t: 'd', c: '— "طب ما تفتحي تليفون مامتك، وشوفي كده إيه القصة اللي إحنا فيها دي… أنا مبقتش فاهم أي حاجة بجد ومش فاهم إيه اللي بيحصل!"' },
+                { t: 'p', c: 'كانت ليلى مترددة تفتح التليفون ولا لأ، فمدّ حسين إيده وخده منها وقالها:' },
+                { t: 'd', c: '— "هفتح أنا."' },
+                { t: 'p', c: 'فتحوا التليفون وبدأوا يدوروا في الصور. وأول ما ليلى شافت صور مامتها، بدأت تعيط، ونور لسه نايمة على رجل حسين من التعب. فضِل حسين يقلب في الصور على أمل يطلع بأي حاجة، لقاها كلها صور عادية.' },
+                { t: 'p', c: 'فقام فاتح الرسايل يشوف رسايل مامتها القديمة… لقى رقم باين عليه إنه كان بيبعت رسايل كتير. دخل يشوف ويقرأ، فلقى أمهم باعتة بتقول:' },
+                { t: 'aside', c: '<strong>«علشان خاطري بلاش ولادي… جوزي غلط إنه عمل كده، ولادي مالهمش ذنب في اللي هو عامله.»</strong>' },
+                { t: 'p', c: 'والرقم الغريب ده رادد عليها وقائلها:' },
+                { t: 'aside', c: '<strong>«ولا إنتِ ولا ولادك ولا جوزك هتفضلوا عايشين… وكمان أي حد هيعرف الموضوع ده هنخلص عليه.»</strong>' },
+                { t: 'p', c: 'بدأ حسين يخاف، وحس إنه داخل مشكلة كبيرة وهو مش قدها. بص لليلى وهي بتعيط وقالها:' },
+                { t: 'd', c: '— "إنتِ باباكي كان شغال إيه؟"' },
+                { t: 'p', c: 'قالتله:' },
+                { t: 'd', c: '— "عالم… عالم آثار."' },
+                { t: 'p', c: 'رد حسين بعفوية وهو مخضوض:' },
+                { t: 'd', c: '— "عالم آثار؟ هي بلدنا دي فيها آثار؟"' },
+                { t: 'p', c: 'قالتله ليلى وهي منفعلة:' },
+                { t: 'd', c: '— "يعني هو ده وقت هزار؟ كمّل شوف عاوزين نعرف إيه الموضوع!"' },
+                { t: 'p', c: 'قعد يدوّر، ودخل على الرسايل اللي بين أمها وأبوها… ولقى رسالة من الأب بتقول:' },
+                { t: 'aside', c: '<strong>«أنا لقيت الخريطة… لقيتها وهقدر أوصل للجزيرة المفقودة.»</strong>' },
+                { t: 'p', c: 'فردّت عليه وقالتله:' },
+                { t: 'aside', c: '<strong>«إنت وصلتلها إزاي؟»</strong>' },
+                { t: 'p', c: 'رد عليها:' },
+                { t: 'aside', c: '<strong>«هبقى أحكيلك لما أروح.»</strong>' },
+                { t: 'p', c: 'وبعدين بعتلها تاني وقالها:' },
+                { t: 'aside', c: '<strong>«من ساعة ما لقيت الخريطة وأنا شايف حاجات غريبة بتحصل حواليا.»</strong>' },
+                { t: 'p', c: 'وفجأة… سمعوا صوت حد بيخبّط عليهم على باب المخزن!' },
+                { t: 'p', c: 'اتخضّوا كلهم، ورفع علي المسدس ناحية الباب… بس سمعوا صوت بيقولهم:' },
+                { t: 'd', c: '— "افتحوا متقلقوش… جبتلكم أكل وبطانية علشان البرد."' },
+                { t: 'aside', c: '<strong>طلع الراجل الكبير يا عزيزي… متقلقش، لسه الأكشن جاي!</strong>' }
+              ]
+            },
+            {
+              id: 'ch6-s3',
+              title: '٣. قبل الفجر… وانكسار الباب',
+              blocks: [
+                { t: 'p', c: 'ادّاهم الراجل الأكل والبطانية، ورجع تاني البيت فلقى الراجل الغريب نام، فدخل هو كمان يغيّر على جرح إيده ويريّح شوية.' },
+                { t: 'p', c: 'في المخزن، بدأت ليلى تسأل <strong>علي</strong>:' },
+                { t: 'd', c: '— "خريطة إيه وجزيرة إيه اللي تخلي كل ده يحصل؟ فيها إيه الجزيرة دي؟"' },
+                { t: 'p', c: 'رد عليها علي وهو بيحاول يهدّيها:' },
+                { t: 'd', c: '— "مش مهم دلوقتي نعرف دي جزيرة إيه، المهم نخلص من اللي إحنا فيه ده."' },
+                { t: 'p', c: 'وكمّل بصوت تعبان:' },
+                { t: 'd', c: '— "أنا تعبت أوي النهارده… أنا هنام."' },
+                { t: 'p', c: 'قالتله ليلى:' },
+                { t: 'd', c: '— "أنا خايفة أوي ومش جايلي نوم."' },
+                { t: 'p', c: 'قالها علي:' },
+                { t: 'd', c: '— "متخافيش، ما إحنا مع بعض أهو."' },
+                { t: 'p', c: 'وحط إيده على كتفها — والمسدس قريب من إيده التانية — وقالها:' },
+                { t: 'd', c: '— "نامي على كتفي ومتخافيش."' },
+                { t: 'p', c: '<em>(وحسين نايم جنبهم وهو متأكد إن البطانية لسه متغطّية بيها نور كويس).</em>' },
+                { t: 'p', c: 'بعد ساعتين كده تقريباً، وقبل شروق الشمس، قام الراجل الكبير يبص على الراجل الغريب ويروح يطمّن على ليلى ونور في المخزن… فقام لقى الراجل الغريب <strong>مش موجود!</strong>' },
+                { t: 'p', c: 'جري على المخزن وهو بينادي:' },
+                { t: 'd', c: '— "نووووور… ليلى!"' },
+                { t: 'p', c: 'فتح باب المخزن، فقام <strong>علي</strong> من النوم مخضوض، وكلهم اتفزعوا. أول ما الراجل الكبير شافهم بدأ ياخد نفسه وقالهم:' },
+                { t: 'd', c: '— "قوموا، تعالوا!"' },
+                { t: 'p', c: 'قاله علي وهو لسه مخضوض:' },
+                { t: 'd', c: '— "هو في إيه؟ حد يصحّي حد كده؟ كفاية اللي إحنا فيه!"' },
+                { t: 'p', c: 'قاله الراجل:' },
+                { t: 'd', c: '— "معلش… خفت عليكم."' },
+                { t: 'p', c: 'خدهم ودخلوا البيت، فلقوا الراجل الغريب جوه. أول ما الراجل الكبير شافه اتخض، وبص على ليلى ونور وخاف من الغريب أحسن يعملهم حاجة. رد الراجل الغريب بهدوء:' },
+                { t: 'd', c: '— "رحت بس أعمل حمام ورجعت تاني… هم مين اللي وراك دول؟ دول ولادك؟"' },
+                { t: 'p', c: 'رد الراجل الكبير بسرعة:' },
+                { t: 'd', c: '— "آه… ولادي، ولادي."' },
+                { t: 'p', c: 'قاله الغريب:' },
+                { t: 'd', c: '— "ربنا يخليهملك."' },
+                { t: 'p', c: 'دخلوا كلهم وقعدوا. بدأت ليلى تقول للراجل الكبير:' },
+                { t: 'd', c: '— "أنا عرفت الناس دي ليه بتدوّر علينا… بس برضه مفهمتش موضوع الخريطة ده والجزيرة المفقودة."' },
+                { t: 'p', c: 'قالها الراجل الكبير:' },
+                { t: 'd', c: '— "مش وقته دلوقتي الكلام في الموضوع ده."' },
+                { t: 'p', c: 'اتعصبت ليلى وقالت بانفعال:' },
+                { t: 'd', c: '— "مش وقته إيه؟ أنا كل شوية لما أقولك على حاجة تقولي مش وقته مش وقته!"' },
+                { t: 'p', c: 'مسكها علي وقالها:' },
+                { t: 'd', c: '— "اهدي، اهدي…"' },
+                { t: 'p', c: 'وسكتها… وفجأة سمعوا صوت الحصان برّه مش هادي وبيتحرك بعصبية، وبعدها تخبيط جامد برّه!' },
+                { t: 'p', c: 'بص الراجل الكبير للغريب وقاله:' },
+                { t: 'd', c: '— "إنت مستني حد ولا إيه؟"' },
+                { t: 'p', c: 'وفجأة… <strong>الباب اتكسر وظهر الاتنين اللي لابسين أسود!</strong>' },
+                { t: 'aside', c: '<strong>الكل اتجمد مكانه… والعيون كلها راحت للراجل الغريب وهو واقف بهدوء مرعب مش باين عليه أي خضة. هيقف في صفّهم ويسلّمهم؟ ولا لسه في مفاجأة محدش عمل حسابها؟ ومفيش وقت للتفكير… لأن إيد واحد من الاتنين بدأت تتحرك ناحية سلاحه!</strong>' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'ch7',
+          numberLabel: 'الشابتر السابع',
+          shortNum: '٧',
+          title: 'ليلة الدم… وكوخ الصياد',
+          teaser: 'حين يسقط الستار عن حقيقة الغريب… وتصبح الحياة معلّقة بخيط واحد.',
+          swatchClass: 'swatch-ch7',
+          sections: [
+            {
+              id: 'ch7-s1',
+              title: '١. الرصاصة… وتضحية الغريب',
+              blocks: [
+                { t: 'p', c: 'أول ما الباب اتكسر والاتنين ظهروا، الكل اتخض — بس <strong>الراجل الغريب متخضش خالص</strong>، وكان باين عليه إنه هادي جداً.' },
+                { t: 'p', c: 'قال واحد من الاتنين بصوت ساقع:' },
+                { t: 'd', c: '— "أخيراً لقيتكم… بقالي سنة بدوّر عليكي!"' },
+                { t: 'p', c: 'وفي ثانية — قبل ما <strong>علي</strong> يلحق يرفع مسدسه ويصوّب — طلّع السلاح وضرب <strong>نور</strong>! الرصاصة مرّت وشقّت جنب كتف نور، فوقعت على الأرض وهي بتنزف!' },
+                { t: 'p', c: 'وفي اللحظة اللي علي كان لسه هيرفع فيها المسدس، جري الشخص الغريب ناحية الاتنين، وعلشان هو ضخم مسكهم الاتنين في حضنه ونطّ عليهم — فمقدرش علي يضرب نار أحسن يصيب الغريب.' },
+                { t: 'p', c: 'شاف <strong>حسين</strong> نور مرمية على الأرض فمستوعبش إيه اللي بيحصل، وقام شايلها بسرعة. قاله الراجل الكبير:' },
+                { t: 'd', c: '— "يلا نهرب بسرعة وهنبقى نلحق نور، مفيش وقت!"' },
+                { t: 'p', c: 'طلعوا كلهم جري من الباب اللي ورا، وعلي والراجل الكبير بيغطّوا ضهرهم. قالهم حسين وهو بينهج:' },
+                { t: 'd', c: '— "إحنا لازم نطلع على كوخ الصياد بسرعة، ده المكان اللي هعرف أساعد فيه نور!"' },
+                { t: 'p', c: 'وقدرو يهربوا… بينما في البيت، بدأ الشخص الغريب يتضرب من الاتنين وهو يضرب فيهم بكل قوته عشان يأخّرهم، لحد ما واحد من الاتنين مسك خشبة وخبطه على رأسه، فأغمى عليه. الاتنين افتكروه مات، فسابوه وجروا بسرعة يدوروا على الباقي.' }
+              ]
+            },
+            {
+              id: 'ch7-s2',
+              title: '٢. إبرة وخيط… بين الحياة والموت',
+              blocks: [
+                { t: 'p', c: 'وصل حسين ونور وعلي وليلى والراجل الكبير بسرعة <strong>لكوخ الصياد</strong>. كان الصياد شايفهم من بعيد، فلما قربوا وشاف ليلى وحسين قالهم:' },
+                { t: 'd', c: '— "إيه اللي رجّعكم تاني؟ ومين اللي معاكم دول؟"' },
+                { t: 'p', c: 'قاله حسين بلهفة:' },
+                { t: 'd', c: '— "مفيش وقت، الحقنا بسرعة… البنت سايحة في دمها، عاوزين نلحقها!"' },
+                { t: 'p', c: 'كان باين على الصياد إنه راجل كبير وبيفهم في الحاجات دي، فقال لحسين:' },
+                { t: 'd', c: '— "تعالى خش إنت بس وهاتها معاك، ومحدش يخش تاني."' },
+                { t: 'p', c: 'دخل حسين بنور، وبرّه كانت ليلى ميتة من الرعب على أختها، وعلي والراجل الكبير واقفين معاها وعلي قاعد يهدّي فيها.' },
+                { t: 'p', c: 'حط حسين نور على السرير، وجه الصياد بمطهر جروح وشاش وقطن وبدأ يشوف الجرح، وكانت نور مش قادرة وبتتقطع من الوجع. شاف الصياد إن الرصاصة عدّت ومستقرّتش جوه، بس الجرح اللي شقّته كبير أوي ونزيفه خطر، فبص لحسين وقاله:' },
+                { t: 'd', c: '— "أنا عمري ما شفت جرح بالكبر ده… مش عارف أعمل إيه!"' },
+                { t: 'p', c: 'قاله حسين والدموع في عينه:' },
+                { t: 'd', c: '— "لازم تتصرف! مينفعش نور يحصلها حاجة!"' },
+                { t: 'p', c: 'دخل الصياد جاب إبرة وخيط وبدأ يعقم في الجرح ويخيطه، ونور كانت بتتقطع من الوجع لدرجة إنها مستحملتش وأغمى عليها.' },
+                { t: 'p', c: 'فضل الصياد شغال وبيحاول على قد ما يقدر، وقدر الحمد لله يلم الجرح، وحط عليه القطن ولف عليه الشاش. جاب بطانية غطى بيها نور وقال لحسين:' },
+                { t: 'd', c: '— "أنا عملت اللي عليا بجد."' },
+                { t: 'p', c: 'وسابه ودخل المطبخ يجيب مية وكمادات علشان نور.' },
+                { t: 'p', c: 'قرّب حسين من رأس نور وقالها بصوت مكسور:' },
+                { t: 'd', c: '— "أنا آسف… كنت المفروض أحميكي زي ما وعدتك."' },
+                { t: 'p', c: 'وبدأ يعيط.' },
+                { t: 'p', c: 'رجع <strong>الصياد</strong> من المطبخ بمية وكمادات، وبدأ يحطها على رجليها ورأسها علشان كانت سخنة جداً.' },
+                { t: 'p', c: 'وبرّه، ليلى مقدرتش تستحمل أكتر من كده… زقّت الباب ودخلت وهي بتصرخ:' },
+                { t: 'd', c: '— "نور… يا نور… علشان خاطري متسيبينيش!"' },
+                { t: 'aside', c: '<strong>وفي اللحظة دي بالظبط، وسط دموع ليلى وحسين وأنفاس نور الضعيفة… لمحت عين الراجل الكبير من بين فتحات الشباك ضوء خفيف بعيد بيتحرك وسط الضلمة ناحية الكوخ! يا ترى مين اللي جاي؟ الاتنين اللي لابسين أسود قدروا يلاقوهم؟ ولا الراجل الضخم اللي سابوه مرمي في بيت الجبل… طلع لسه عايش؟</strong>' }
+              ]
+            }
+          ]
         }
       ];
 
@@ -2843,8 +3226,8 @@
           footerHtml += `
             <div class="ending-box">
               <div class="ornament" aria-hidden="true"><span class="ornament-diamond"></span></div>
-              <h3>يتبع في الشابتر السادس…</h3>
-              <p>وقفنا هنا عند صوت الصرير قدام الباب… والخطر بقى على بُعد خطوة.</p>
+              <h3>يتبع في الشابتر الثامن…</h3>
+              <p>أنفاس نور معلّقة… والضوء البعيد بيقرّب من كوخ الصياد.</p>
             </div>
             <div id="heart-card" class="heart-card ${state.liked ? 'is-liked' : ''}">
               <p class="heart-card-prompt">إيه رأيك يا عزيزي؟</p>
